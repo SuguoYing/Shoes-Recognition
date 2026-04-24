@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 10
+names: ['adidas', 'anta', 'anta_0_00065', 'erke', 'kappa', 'lining', 'nb', 'nike', 'puma', 'xtep']
+
+roboflow:
+  workspace: sus-workspace-whqnf
+  project: shoe-brand-detection-dkejh
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/sus-workspace-whqnf/shoe-brand-detection-dkejh/dataset/1

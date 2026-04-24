@@ -1,0 +1,18 @@
+编译 app.json
+app.json: ["tabBar"]["list"][0]["iconPath"]: "assets/icons/home.png" 未找到
+["tabBar"]["list"][0]["selectedIconPath"]: "assets/icons/home-active.png" 未找到
+["tabBar"]["list"][1]["iconPath"]: "assets/icons/camera.png" 未找到
+["tabBar"]["list"][1]["selectedIconPath"]: "assets/icons/camera-active.png" 未找到
+["tabBar"]["list"][2]["iconPath"]: "assets/icons/community.png" 未找到
+["tabBar"]["list"][2]["selectedIconPath"]: "assets/icons/community-active.png" 未找到
+["tabBar"]["list"][3]["iconPath"]: "assets/icons/user.png" 未找到
+["tabBar"]["list"][3]["selectedIconPath"]: "assets/icons/user-active.png" 未找到
+编译 app.json
+app.json: ["tabBar"]["list"][0]["iconPath"]: "assets/icons/home.png" 未找到
+["tabBar"]["list"][0]["selectedIconPath"]: "assets/icons/home-active.png" 未找到
+["tabBar"]["list"][1]["iconPath"]: "assets/icons/camera.png" 未找到
+["tabBar"]["list"][1]["selectedIconPath"]: "assets/icons/camera-active.png" 未找到
+["tabBar"]["list"][2]["iconPath"]: "assets/icons/community.png" 未找到
+["tabBar"]["list"][2]["selectedIconPath"]: "assets/icons/community-active.png" 未找到
+["tabBar"]["list"][3]["iconPath"]: "assets/icons/user.png" 未找到
+["tabBar"]["list"][3]["selectedIconPath"]: "assets/icons/user-active.png" 未找到

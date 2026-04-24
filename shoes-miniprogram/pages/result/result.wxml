@@ -1,0 +1,157 @@
+<!-- 识别结果页面 - 基于参考文档的ResultView设计 -->
+<view class="page-container">
+  <!-- 结果头部 -->
+  <view class="result-header">
+    <view class="header-bg"></view>
+    <view class="header-content">
+      <text class="result-status">✓ 识别完成</text>
+      <text class="result-time">处理时间：{{result.processingTime}}ms</text>
+    </view>
+  </view>
+
+  <!-- 原图展示 -->
+  <view class="card image-section">
+    <view class="card-header">
+      <text class="card-title">识别图片</text>
+    </view>
+    <view class="image-container">
+      <image class="result-image" src="{{result.imageUrl}}" mode="aspectFit" bindtap="previewImage"/>
+      <!-- 检测框覆盖层 -->
+      <view class="bounding-boxes" wx:if="{{result.boundingBoxes.length > 0}}">
+        <view 
+          class="bounding-box" 
+          wx:for="{{result.boundingBoxes}}" 
+          wx:key="index"
+          style="left: {{item.x * 100}}%; top: {{item.y * 100}}%; width: {{item.width * 100}}%; height: {{item.height * 100}}%;"
+        >
+          <text class="box-label">{{item.label}} {{item.confidence}}%</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 识别结果卡片 -->
+  <view class="card result-section">
+    <view class="card-header">
+      <text class="card-title">识别结果</text>
+      <view class="confidence-badge">
+        <text class="confidence-text">置信度 {{result.shoeTypeConfidence}}%</text>
+      </view>
+    </view>
+    
+    <view class="result-grid">
+      <view class="result-item">
+        <text class="result-label">鞋类类型</text>
+        <text class="result-value">{{result.shoeType}}</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">品牌</text>
+        <text class="result-value">{{result.brand || '未知'}}</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">颜色</text>
+        <text class="result-value">{{result.color || '未知'}}</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">材质</text>
+        <text class="result-value">{{result.material || '未知'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 脏污评估 -->
+  <view class="card dirt-section">
+    <view class="card-header">
+      <text class="card-title">脏污评估</text>
+    </view>
+    <view class="dirt-content">
+      <view class="dirt-level">
+        <text class="level-label">脏污程度</text>
+        <view class="level-badge level-{{result.dirtLevel}}">
+          <text>{{dirtLevelText}}</text>
+        </view>
+      </view>
+      
+      <!-- 脏污区域展示 -->
+      <view class="dirt-areas" wx:if="{{result.dirtAreas.length > 0}}">
+        <text class="areas-title">检测到 {{result.dirtAreas.length}} 处脏污区域</text>
+        <view class="areas-list">
+          <view class="area-item" wx:for="{{result.dirtAreas}}" wx:key="index">
+            <view class="area-marker">{{index + 1}}</view>
+            <text class="area-info">位置 {{item.x}}, {{item.y}} - 置信度 {{item.confidence}}%</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 洗护建议入口 -->
+  <view class="card advice-section" bindtap="goToAdvice">
+    <view class="advice-header">
+      <view class="advice-icon">💡</view>
+      <view class="advice-info">
+        <text class="advice-title">获取洗护建议</text>
+        <text class="advice-desc">根据识别结果为您推荐专业洗护方案</text>
+      </view>
+      <text class="advice-arrow">→</text>
+    </view>
+  </view>
+
+  <!-- 结果校正 -->
+  <view class="card correction-section">
+    <view class="card-header">
+      <text class="card-title">结果校正</text>
+    </view>
+    <view class="correction-content">
+      <text class="correction-desc">如果识别结果不准确，请帮助我们改进</text>
+      <view class="correction-form">
+        <view class="form-row">
+          <text class="form-label">正确类型</text>
+          <picker mode="selector" range="{{shoeTypes}}" bindchange="onTypeChange">
+            <view class="picker-value">{{correctType || '请选择'}}</view>
+          </picker>
+        </view>
+        <view class="form-row">
+          <text class="form-label">正确材质</text>
+          <picker mode="selector" range="{{materials}}" bindchange="onMaterialChange">
+            <view class="picker-value">{{correctMaterial || '请选择'}}</view>
+          </picker>
+        </view>
+        <view class="form-row">
+          <text class="form-label">反馈说明</text>
+          <input class="form-input" placeholder="请输入反馈说明（选填）" value="{{feedback}}" bindinput="onFeedbackInput"/>
+        </view>
+      </view>
+      <button class="btn btn-ghost btn-sm" bindtap="submitCorrection">提交校正</button>
+    </view>
+  </view>
+
+  <!-- 相似推荐 -->
+  <view class="card similar-section" wx:if="{{similarShoes.length > 0}}">
+    <view class="card-header">
+      <text class="card-title">相似推荐</text>
+    </view>
+    <scroll-view class="similar-scroll" scroll-x>
+      <view class="similar-list">
+        <view class="similar-item" wx:for="{{similarShoes}}" wx:key="id">
+          <image class="similar-image" src="{{item.image}}" mode="aspectFill"/>
+          <text class="similar-name">{{item.name}}</text>
+          <text class="similar-type">{{item.type}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="action-bar">
+    <button class="btn btn-default" bindtap="saveResult">
+      <text>保存结果</text>
+    </button>
+    <button class="btn btn-primary" bindtap="goToAdvice">
+      <text>查看洗护建议</text>
+    </button>
+  </view>
+
+  <!-- 安全区域 -->
+  <view class="safe-area-bottom" style="height: 120rpx;"></view>
+</view>

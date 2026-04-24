@@ -1,0 +1,402 @@
+/* 洗护建议页面样式 - 基于参考文档的AdviceView设计 */
+
+/* 方案头部 */
+.plan-header {
+  position: relative;
+  padding: 48rpx 32rpx;
+  overflow: hidden;
+}
+
+.header-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, var(--success-color) 0%, #73d13d 100%);
+  border-radius: 0 0 48rpx 48rpx;
+}
+
+.header-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.plan-icon {
+  font-size: 80rpx;
+  margin-bottom: 24rpx;
+}
+
+.plan-name {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 24rpx;
+}
+
+.plan-tags {
+  display: flex;
+  justify-content: center;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+
+.plan-tags .tag {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 2rpx solid rgba(255, 255, 255, 0.3);
+}
+
+/* 概览信息 */
+.overview-section {
+  margin-top: -24rpx;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24rpx;
+}
+
+.overview-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24rpx;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+}
+
+.overview-icon {
+  font-size: 40rpx;
+  margin-bottom: 12rpx;
+}
+
+.overview-value {
+  font-size: 32rpx;
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.overview-label {
+  font-size: 22rpx;
+  color: var(--text-tertiary);
+}
+
+/* 所需工具 */
+.tools-section {
+  margin-top: 24rpx;
+}
+
+.tools-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+
+.tool-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 24rpx;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+}
+
+.tool-check {
+  width: 32rpx;
+  height: 32rpx;
+  background: var(--success-color);
+  color: #fff;
+  font-size: 20rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tool-name {
+  font-size: 26rpx;
+  color: var(--text-primary);
+}
+
+/* 洗涤步骤 */
+.steps-section {
+  margin-top: 24rpx;
+}
+
+.step-progress {
+  font-size: 26rpx;
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.steps-list {
+  margin-top: 24rpx;
+}
+
+.step-card {
+  display: flex;
+  gap: 24rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  border-left: 8rpx solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.step-card.active {
+  background: rgba(24, 144, 255, 0.05);
+  border-left-color: var(--primary-color);
+}
+
+.step-card.completed {
+  background: rgba(82, 196, 26, 0.05);
+  border-left-color: var(--success-color);
+}
+
+.step-number {
+  width: 48rpx;
+  height: 48rpx;
+  background: var(--border-color);
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  font-weight: 600;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-card.active .step-number {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.step-card.completed .step-number {
+  background: var(--success-color);
+  color: #fff;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-title {
+  display: block;
+  font-size: 30rpx;
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-bottom: 12rpx;
+}
+
+.step-desc {
+  display: block;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 16rpx;
+}
+
+.step-image {
+  width: 100%;
+  height: 300rpx;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+
+.step-status {
+  display: flex;
+  align-items: center;
+}
+
+.status-icon {
+  font-size: 36rpx;
+  color: var(--success-color);
+}
+
+/* 禁忌提醒 */
+.warnings-section {
+  margin-top: 24rpx;
+  background: rgba(245, 34, 45, 0.05);
+  border: 2rpx solid rgba(245, 34, 45, 0.2);
+}
+
+.warnings-list {
+  margin-top: 24rpx;
+}
+
+.warning-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid rgba(245, 34, 45, 0.1);
+}
+
+.warning-item:last-child {
+  border-bottom: none;
+}
+
+.warning-icon {
+  font-size: 32rpx;
+}
+
+.warning-text {
+  font-size: 28rpx;
+  color: var(--error-color);
+}
+
+/* 附近店铺 */
+.shops-section {
+  margin-top: 24rpx;
+}
+
+.shops-list {
+  margin-top: 24rpx;
+}
+
+.shop-item {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid var(--border-light);
+}
+
+.shop-item:last-child {
+  border-bottom: none;
+}
+
+.shop-image {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+}
+
+.shop-info {
+  flex: 1;
+}
+
+.shop-name {
+  display: block;
+  font-size: 30rpx;
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.shop-rating {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.rating-stars {
+  font-size: 24rpx;
+  color: #faad14;
+}
+
+.rating-score {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+.shop-address {
+  display: block;
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+  margin-bottom: 4rpx;
+}
+
+.shop-distance {
+  font-size: 22rpx;
+  color: var(--primary-color);
+}
+
+.shop-action {
+  width: 72rpx;
+  height: 72rpx;
+  background: rgba(24, 144, 255, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-icon {
+  font-size: 32rpx;
+}
+
+/* 评价区域 */
+.rating-section {
+  margin-top: 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.rating-content {
+  padding: 24rpx 0;
+}
+
+.rating-stars-input {
+  display: flex;
+  justify-content: center;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.star {
+  font-size: 56rpx;
+  color: var(--border-color);
+  transition: color 0.2s ease;
+}
+
+.star.active {
+  color: #faad14;
+}
+
+.rating-textarea {
+  width: 100%;
+  height: 160rpx;
+  padding: 24rpx;
+  background: var(--bg-tertiary);
+  border: 2rpx solid var(--border-light);
+  border-radius: var(--radius-md);
+  font-size: 28rpx;
+  color: var(--text-primary);
+  margin-bottom: 24rpx;
+}
+
+/* 底部操作栏 */
+.action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 24rpx;
+  padding: 24rpx 32rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  background: var(--bg-primary);
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.08);
+  z-index: 100;
+}
+
+.action-bar .btn {
+  flex: 1;
+  margin: 0;
+}
+
+.action-bar .btn-default.favorited {
+  background: rgba(245, 34, 45, 0.1);
+  color: var(--error-color);
+  border-color: var(--error-color);
+}

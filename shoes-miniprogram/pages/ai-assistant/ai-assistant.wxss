@@ -1,0 +1,245 @@
+/* AI助手页面样式 */
+
+/* 聊天头部 */
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx 32rpx;
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+}
+
+.ai-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+}
+
+.ai-info {
+  flex: 1;
+}
+
+.ai-name {
+  display: block;
+  font-size: 32rpx;
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.ai-status {
+  display: block;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ai-status::before {
+  content: '';
+  display: inline-block;
+  width: 16rpx;
+  height: 16rpx;
+  background: #52c41a;
+  border-radius: 50%;
+  margin-right: 8rpx;
+}
+
+/* 聊天内容区 */
+.chat-content {
+  flex: 1;
+  padding: 24rpx;
+  background: var(--bg-secondary);
+}
+
+/* 欢迎消息 */
+.welcome-message {
+  margin-bottom: 32rpx;
+}
+
+/* 消息列表 */
+.message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 32rpx;
+}
+
+.message-item {
+  display: flex;
+}
+
+/* AI消息 */
+.ai-message {
+  display: flex;
+  gap: 20rpx;
+  align-items: flex-start;
+}
+
+.message-avatar {
+  width: 72rpx;
+  height: 72rpx;
+  background: var(--bg-primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  flex-shrink: 0;
+}
+
+.message-bubble {
+  max-width: 70%;
+  padding: 24rpx;
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  border-top-left-radius: 8rpx;
+  box-shadow: var(--shadow-sm);
+}
+
+.message-bubble.image {
+  padding: 12rpx;
+}
+
+.message-text {
+  font-size: 28rpx;
+  color: var(--text-primary);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.message-image {
+  width: 300rpx;
+  height: 300rpx;
+  border-radius: var(--radius-md);
+}
+
+.message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 2rpx solid var(--border-light);
+}
+
+.action-btn {
+  padding: 12rpx 24rpx;
+  background: rgba(24, 144, 255, 0.1);
+  border-radius: 32rpx;
+  font-size: 24rpx;
+  color: var(--primary-color);
+}
+
+/* 用户消息 */
+.user-message {
+  display: flex;
+  gap: 20rpx;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+.user-message .message-bubble {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: 8rpx;
+}
+
+.user-message .message-text {
+  color: #fff;
+}
+
+/* 快捷问题 */
+.quick-questions {
+  margin-top: 32rpx;
+  padding: 24rpx;
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+}
+
+.questions-title {
+  display: block;
+  font-size: 26rpx;
+  color: var(--text-tertiary);
+  margin-bottom: 20rpx;
+}
+
+.questions-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.question-tag {
+  padding: 16rpx 24rpx;
+  background: var(--bg-tertiary);
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+}
+
+/* 输入区域 */
+.input-area {
+  background: var(--bg-primary);
+  padding: 24rpx 32rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  border-top: 2rpx solid var(--border-light);
+}
+
+.input-toolbar {
+  display: flex;
+  gap: 32rpx;
+  margin-bottom: 16rpx;
+}
+
+.toolbar-btn {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-icon {
+  font-size: 40rpx;
+}
+
+.input-box {
+  display: flex;
+  gap: 16rpx;
+  align-items: center;
+}
+
+.message-input {
+  flex: 1;
+  height: 80rpx;
+  padding: 0 24rpx;
+  background: var(--bg-tertiary);
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  color: var(--text-primary);
+}
+
+.send-btn {
+  width: 80rpx;
+  height: 80rpx;
+  background: var(--border-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+}
+
+.send-btn.active {
+  background: var(--primary-color);
+}
+
+.send-icon {
+  font-size: 32rpx;
+  color: #fff;
+  margin-left: 8rpx;
+}

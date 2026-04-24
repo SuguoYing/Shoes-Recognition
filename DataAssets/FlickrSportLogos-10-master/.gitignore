@@ -1,0 +1,53 @@
+# Images
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+
+# XML files
+*.xml
+*.XML
+
+# Other image formats (common in datasets)
+*.png
+*.PNG
+*.gif
+*.GIF
+*.bmp
+*.BMP
+*.webp
+*.WEBP
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Data files
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z

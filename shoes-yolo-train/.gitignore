@@ -1,0 +1,91 @@
+# Images
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.png
+*.PNG
+*.gif
+*.GIF
+*.bmp
+*.BMP
+*.webp
+*.WEBP
+*.tiff
+*.TIFF
+
+# Text files (YOLO labels)
+*.txt
+*.TXT
+
+# YOLO model files
+*.pt
+*.pth
+*.onnx
+*.engine
+*.mlmodel
+*.torchscript
+*.tflite
+*.pb
+*.weights
+
+# Training outputs
+runs/
+weights/
+checkpoints/
+*.ckpt
+
+# Data directories
+data/images/
+data/labels/
+datasets/
+images/
+labels/
+annotations/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Logs
+*.log
+logs/
+
+# Compressed files
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
