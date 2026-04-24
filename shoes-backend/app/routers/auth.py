@@ -55,6 +55,12 @@ def validate_password(password: str) -> bool:
     密码要求：
     - 至少 8 个字符
     - 包含字母和数字
+    
+    Args:
+        password: 待验证的密码字符串
+        
+    Returns:
+        bool: 密码格式有效返回 True，否则返回 False
     """
     if len(password) < 8:
         return False
@@ -70,6 +76,12 @@ def validate_username(username: str) -> bool:
     用户名要求：
     - 4-50个字符
     - 只能包含字母、数字、下划线
+    
+    Args:
+        username: 待验证的用户名字符串
+        
+    Returns:
+        bool: 用户名格式有效返回 True，否则返回 False
     """
     if len(username) < 4 or len(username) > 50:
         return False
@@ -81,9 +93,24 @@ def validate_username(username: str) -> bool:
 @router.post("/register", response_model=ResponseModel)
 async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
     """
-    用户注册
+    用户注册接口
     
-    注册新用户账号。
+    注册新用户账号，会进行以下验证：
+    1. 验证用户名格式（4-50字符，只能包含字母、数字、下划线）
+    2. 验证密码强度（至少8位，包含字母和数字）
+    3. 检查用户名是否已存在
+    4. 检查邮箱是否已注册
+    
+    Args:
+        user_in: 用户注册信息，包含用户名、邮箱、密码、昵称
+        db: 数据库会话对象
+        
+    Returns:
+        ResponseModel: 包含新创建用户的基本信息
+        
+    Raises:
+        HTTPException: 
+            - 400: 用户名格式不正确、密码强度不足、用户名已存在、邮箱已注册
     """
     if not validate_username(user_in.username):
         code, msg = AuthErrorCode.INVALID_USERNAME
@@ -145,9 +172,25 @@ async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
 @router.post("/login", response_model=ResponseModel)
 async def login(user_in: UserLogin, db: AsyncSession = Depends(get_db)):
     """
-    用户登录
+    用户登录接口
     
-    验证用户名/邮箱和密码，返回 JWT 访问令牌。
+    验证用户名/邮箱和密码，支持使用用户名或邮箱进行登录。
+    登录成功返回 JWT 访问令牌和刷新令牌。
+    
+    Args:
+        user_in: 用户登录信息，包含账号（用户名或邮箱）和密码
+        db: 数据库会话对象
+        
+    Returns:
+        ResponseModel: 包含 access_token、refresh_token、token_type、expires_in 和用户信息
+        
+    Raises:
+        HTTPException:
+            - 401: 用户名或密码错误
+            - 403: 账号已被禁用
+            
+    Note:
+        登录成功后会更新用户的 last_login_at 字段
     """
     result = await db.execute(
         select(User).where(
@@ -200,10 +243,18 @@ async def login(user_in: UserLogin, db: AsyncSession = Depends(get_db)):
 @router.post("/logout", response_model=ResponseModel)
 async def logout(current_user: User = Depends(get_current_user)):
     """
-    用户登出
+    用户登出接口
     
-    使当前用户的 Token 失效。
-    注意：实际项目中需要将 Token 加入黑名单。
+    用户登出操作，记录登出日志。
+    
+    Args:
+        current_user: 当前登录用户对象，通过依赖注入获取
+        
+    Returns:
+        ResponseModel: 登出成功消息
+        
+    Note:
+        当前实现仅记录日志，实际项目中应该将 Token 加入黑名单实现真正的登出
     """
     logger.info(f"用户登出：{current_user.username} (ID: {current_user.user_id})")
     
@@ -219,10 +270,24 @@ async def refresh_token(
     db: AsyncSession = Depends(get_db)
 ):
     """
-    刷新 Token
+    刷新访问令牌接口
     
-    使用刷新令牌获取新的访问令牌。
-    请求头: Authorization: Bearer {refresh_token}
+    使用有效的刷新令牌获取新的访问令牌。
+    当访问令牌过期时，可以使用此接口获取新的访问令牌而无需重新登录。
+    
+    Args:
+        authorization: HTTP 请求头中的 Authorization，格式为 "Bearer {refresh_token}"
+        db: 数据库会话对象
+        
+    Returns:
+        ResponseModel: 包含新的 access_token 和过期时间
+        
+    Raises:
+        HTTPException:
+            - 401: Token 格式无效、Token 已过期、Token 类型不正确、用户不存在或账号已禁用
+            
+    Note:
+        刷新令牌本身也有有效期，过期后需要重新登录
     """
     # 从 Authorization header 中提取 token
     if not authorization.startswith("Bearer "):
@@ -281,9 +346,18 @@ async def refresh_token(
 @router.get("/me", response_model=ResponseModel)
 async def get_current_user_info(current_user: User = Depends(get_current_user)):
     """
-    获取当前用户信息
+    获取当前用户信息接口
     
-    获取当前登录用户的详细信息。
+    获取当前登录用户的详细信息，包括用户ID、用户名、邮箱、昵称、头像、角色等。
+    
+    Args:
+        current_user: 当前登录用户对象，通过依赖注入获取
+        
+    Returns:
+        ResponseModel: 包含当前用户的详细信息
+        
+    Note:
+        角色信息会被转换为字符串格式（user/admin/superadmin）
     """
     # 将 role 转换为字符串格式
     role_map = {1: "user", 2: "admin", 3: "superadmin"}
@@ -304,9 +378,24 @@ async def change_password(
     db: AsyncSession = Depends(get_db)
 ):
     """
-    修改密码
+    修改密码接口
     
-    修改当前用户的登录密码。
+    修改当前登录用户的登录密码，需要验证原密码。
+    
+    Args:
+        password_data: 密码修改信息，包含原密码和新密码
+        current_user: 当前登录用户对象，通过依赖注入获取
+        db: 数据库会话对象
+        
+    Returns:
+        ResponseModel: 密码修改成功消息
+        
+    Raises:
+        HTTPException:
+            - 400: 原密码错误、新密码强度不足、新密码与原密码相同
+            
+    Note:
+        新密码必须符合密码强度要求（至少8位，包含字母和数字）
     """
     if not verify_password(password_data.old_password, current_user.password_hash):
         code, msg = AuthErrorCode.OLD_PASSWORD_WRONG
@@ -346,10 +435,21 @@ async def reset_password(
     db: AsyncSession = Depends(get_db)
 ):
     """
-    重置密码（忘记密码）
+    重置密码接口（忘记密码）
     
-    发送密码重置链接到用户邮箱。
-    注意：实际项目中需要实现邮件发送功能。
+    请求密码重置，系统会发送密码重置链接到用户邮箱。
+    出于安全考虑，无论邮箱是否存在，都返回相同的成功消息。
+    
+    Args:
+        reset_data: 密码重置请求，包含用户注册邮箱
+        db: 数据库会话对象
+        
+    Returns:
+        ResponseModel: 重置链接已发送的消息（无论邮箱是否存在都返回相同消息）
+        
+    Note:
+        当前实现仅记录日志，实际项目中需要实现邮件发送功能
+        出于安全考虑，不暴露邮箱是否存在的敏感信息
     """
     result = await db.execute(select(User).where(User.email == reset_data.email))
     user = result.scalar_one_or_none()

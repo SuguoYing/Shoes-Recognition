@@ -131,9 +131,13 @@ const renderedMarkdown = computed(() => {
 })
 
 onMounted(async () => {
-  const planId = route.params.planId
+  const instanceId = route.params.instanceId
+  if (!instanceId) {
+    ElMessage.error('无效的访问参数')
+    return
+  }
   try {
-    const res = await adviceApi.getPlanById(planId)
+    const res = await adviceApi.getPlanById(instanceId)
     plan.value = res.data
   } catch (error) {
     ElMessage.error('获取洗涤方案失败')

@@ -31,6 +31,13 @@ export const useUserStore = defineStore('user', {
         ElMessage.success('注册成功，请登录')
         return res
       } catch (error) {
+        if (error.response?.data?.detail?.message) {
+          ElMessage.error(error.response.data.detail.message)
+        } else if (error.response?.data?.message) {
+          ElMessage.error(error.response.data.message)
+        } else {
+          ElMessage.error('注册失败，请稍后重试')
+        }
         throw error
       }
     },

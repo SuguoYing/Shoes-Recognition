@@ -261,7 +261,7 @@ async def update_user_status(
     )
 
 
-@router.patch("/{user_id}/role", response_model=ResponseModel)
+@router.put("/{user_id}/role", response_model=ResponseModel)
 async def update_user_role(
     user_id: str,
     role_data: UserRoleUpdate,

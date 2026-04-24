@@ -245,6 +245,10 @@ async def process_detection_task(task_id: str):
             washing_content = recommendations.get('washing', '暂无洗涤建议')
             care_content = recommendations.get('care', '暂无保养建议')
             
+            # 如果 care_content 已经包含 "### 保养建议" 标题，则去掉，避免重复
+            if care_content.startswith('### 保养建议'):
+                care_content = care_content.replace('### 保养建议', '').strip()
+            
             content_markdown = f"""## 洗涤方案
 
 ### 基本信息

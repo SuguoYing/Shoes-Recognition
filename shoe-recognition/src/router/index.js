@@ -106,13 +106,15 @@ router.beforeEach((to, from, next) => {
   }
 
   // 检查是否需要登录
-  if (to.meta.requireAuth && !userStore.token) {
+  if (to.meta.requireAuth && !userStore.accessToken) {
     next('/login')
     return
   }
 
   // 检查管理员权限
-  if (to.path.startsWith('/admin') && userStore.userInfo?.role !== 2 && userStore.userInfo?.role !== 3) {
+  const role = userStore.userInfo?.role
+  const isAdmin = role === 'admin' || role === 'superadmin' || role === 2 || role === 3
+  if (to.path.startsWith('/admin') && !isAdmin) {
     next('/home')
     return
   }

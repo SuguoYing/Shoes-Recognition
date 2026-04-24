@@ -531,16 +531,9 @@ const getStatusText = (status) => {
 // 检查是否已收藏
 const isFavorited = (instanceId) => {
   if (!instanceId) {
-    console.log('isFavorited: instanceId is empty')
     return false
   }
-  const result = userStore.favoritesList.some(f => {
-    const match = f.instance_id === instanceId
-    console.log(`Checking: f.instance_id=${f.instance_id}, target=${instanceId}, match=${match}`)
-    return match
-  })
-  console.log(`isFavorited(${instanceId}): ${result}, favoritesList length: ${userStore.favoritesList.length}`)
-  return result
+  return userStore.favoritesList.some(f => f.instance_id === instanceId)
 }
 
 // 切换收藏状态

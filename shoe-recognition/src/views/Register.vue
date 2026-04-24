@@ -91,6 +91,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
@@ -153,6 +154,11 @@ const registerRules = {
 }
 
 const handleRegister = async () => {
+  if (!agreeTerms.value) {
+    ElMessage.warning('请阅读并同意服务条款和隐私政策')
+    return
+  }
+
   if (!registerFormRef.value) return
 
   await registerFormRef.value.validate(async (valid) => {
