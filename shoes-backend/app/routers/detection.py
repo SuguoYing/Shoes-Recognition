@@ -21,11 +21,13 @@ from typing import Optional, List
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, BackgroundTasks, Query, Form, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc, func
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db, AsyncSessionLocal
+from app.services.sse_manager import get_sse_manager, ProgressEvent
 from app.models.user import User
 from app.models.image import Image
 from app.models.detection_task import DetectionTask
@@ -81,17 +83,45 @@ PROGRESS_MAPPING = {
 }
 
 
+async def _push_progress(task_id: str, stage: str, progress: int, message: str, status: str = "processing"):
+    sse_manager = get_sse_manager()
+    event = ProgressEvent(
+        event_type="progress",
+        task_id=task_id,
+        stage=stage,
+        progress=progress,
+        message=message,
+        status=status
+    )
+    await sse_manager.push_event(event)
+
+
+async def _push_complete(task_id: str, progress: int = 100):
+    sse_manager = get_sse_manager()
+    event = ProgressEvent(
+        event_type="complete",
+        task_id=task_id,
+        stage="completed",
+        progress=progress,
+        message="处理完成",
+        status="completed"
+    )
+    await sse_manager.push_event(event)
+
+
+async def _push_error(task_id: str, error_message: str, error_code: str = "PROCESSING_ERROR"):
+    sse_manager = get_sse_manager()
+    event = ProgressEvent(
+        event_type="error",
+        task_id=task_id,
+        message=error_message,
+        status="failed",
+        data={"error_code": error_code}
+    )
+    await sse_manager.push_event(event)
+
+
 async def process_detection_task(task_id: str):
-    """
-    后台任务：处理图像检测
-    
-    处理流程：
-    1. 更新任务状态为 processing
-    2. 调用 AI 模型分析图片
-    3. 保存鞋实例和模型推理结果
-    4. 调用 LLM 生成洗涤建议
-    5. 更新任务状态为 completed
-    """
     from app.services.shoe_analysis_service import get_shoe_analysis_service
     
     start_time = time.time()
@@ -112,6 +142,7 @@ async def process_detection_task(task_id: str):
             task.current_stage = "yolo_detection"
             task.stage_progress = 10
             await db.commit()
+            await _push_progress(task_id, "yolo_detection", 10, "正在检测鞋子...")
             
             image_result = await db.execute(
                 select(Image).where(Image.image_id == task.original_image_id)
@@ -124,12 +155,14 @@ async def process_detection_task(task_id: str):
                 task.error_message = "图片不存在"
                 task.completed_at = datetime.utcnow()
                 await db.commit()
+                await _push_error(task_id, "图片不存在", "IMAGE_NOT_FOUND")
                 return
             
             analysis_service = get_shoe_analysis_service()
             
             task.stage_progress = 20
             await db.commit()
+            await _push_progress(task_id, "yolo_detection", 20, "正在检测鞋子...")
             
             logger.info(f"开始分析图片：{image.file_path}")
             analysis_results = await analysis_service.analyze_image(
@@ -146,12 +179,14 @@ async def process_detection_task(task_id: str):
                 task.total_processing_ms = int((time.time() - start_time) * 1000)
                 task.completed_at = datetime.utcnow()
                 await db.commit()
+                await _push_complete(task_id)
                 return
             
             task.current_stage = "parallel_inference"
             task.stage_progress = 40
             task.total_shoes_detected = len(analysis_results)
             await db.commit()
+            await _push_progress(task_id, "parallel_inference", 40, "正在分析鞋子属性...")
             
             supplement_result = await db.execute(
                 select(UserSupplement).where(UserSupplement.task_id == task_id)
@@ -229,23 +264,20 @@ async def process_detection_task(task_id: str):
             task.current_stage = "llm_generation"
             task.stage_progress = 70
             await db.commit()
+            await _push_progress(task_id, "llm_generation", 70, "正在生成洗涤建议（约需1-2分钟）...")
             
             primary_analysis = analysis_results[0]
             
-            # 调用LLM生成洗涤建议（支持图片输入）
             logger.info(f"开始调用LLM生成洗涤建议，任务ID: {task_id}")
             recommendations = await analysis_service.generate_recommendations(primary_analysis)
             
-            # 获取LLM识别的特征（如果有）
             llm_features = recommendations.get('llm_features')
             if llm_features:
                 logger.info(f"LLM重新识别特征: {llm_features}")
             
-            # 构建Markdown格式的洗涤方案
             washing_content = recommendations.get('washing', '暂无洗涤建议')
             care_content = recommendations.get('care', '暂无保养建议')
             
-            # 如果 care_content 已经包含 "### 保养建议" 标题，则去掉，避免重复
             if care_content.startswith('### 保养建议'):
                 care_content = care_content.replace('### 保养建议', '').strip()
             
@@ -273,19 +305,16 @@ async def process_detection_task(task_id: str):
             primary_instance = primary_instance_result.scalar_one_or_none()
             
             if primary_instance:
-                # 更新ShoeInstance记录，使用LLM识别的特征（已覆盖到primary_analysis）
                 primary_instance.final_shoe_type = primary_analysis.category.category
                 primary_instance.final_brand = primary_analysis.brand.brand
                 primary_instance.final_material = primary_analysis.material.material
                 primary_instance.final_color = primary_analysis.colors.primary_color
                 logger.info(f"已更新ShoeInstance特征: type={primary_instance.final_shoe_type}, brand={primary_instance.final_brand}")
                 
-                # 从settings获取模型信息
                 from app.config import settings
                 llm_model = getattr(settings, 'OPENAI_MODEL', 'doubao-seed-2-0-lite-260215')
                 
-                # 估算token数量（实际应从API响应获取）
-                input_tokens = len(content_markdown) // 4  # 粗略估算
+                input_tokens = len(content_markdown) // 4
                 output_tokens = len(washing_content + care_content) // 4
                 
                 llm_suggestion = LLMSuggestion(
@@ -305,7 +334,7 @@ async def process_detection_task(task_id: str):
                             "manual_dirt_desc": user_supplement.manual_dirt_desc if user_supplement else None,
                             "user_notes": user_supplement.user_notes if user_supplement else None,
                         } if user_supplement else None,
-                        "llm_features": llm_features  # 保存LLM识别的特征
+                        "llm_features": llm_features
                     },
                     input_token_count=input_tokens,
                     output_token_count=output_tokens,
@@ -325,6 +354,7 @@ async def process_detection_task(task_id: str):
             task.completed_at = datetime.utcnow()
             
             await db.commit()
+            await _push_complete(task_id)
             
             logger.info(f"检测任务完成：{task_id}, 耗时：{processing_time}ms")
             
@@ -336,6 +366,7 @@ async def process_detection_task(task_id: str):
                 task.error_message = str(e)
                 task.completed_at = datetime.utcnow()
                 await db.commit()
+            await _push_error(task_id, str(e), "PROCESSING_ERROR")
 
 
 @router.post("/tasks", response_model=ResponseModel[DetectionTaskCreateResponse])
@@ -495,6 +526,52 @@ async def get_task_status(
             stage=task.current_stage,
             stage_message=stage_message,
         )
+    )
+
+
+@router.get("/tasks/{task_id}/stream")
+async def stream_task_progress(
+    task_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    SSE 流式获取任务进度
+    
+    通过 Server-Sent Events 实时推送任务处理进度。
+    前端使用 EventSource API 连接此端点。
+    """
+    result = await db.execute(
+        select(DetectionTask).where(DetectionTask.task_id == task_id)
+    )
+    task = result.scalar_one_or_none()
+    
+    if not task:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"code": 3010, "message": "任务不存在"}
+        )
+    
+    if task.user_id != current_user.user_id and current_user.role not in [2, 3]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": 3011, "message": "无权访问该任务"}
+        )
+    
+    sse_manager = get_sse_manager()
+    
+    async def event_stream():
+        async for message in sse_manager.event_generator(task_id, timeout=600):
+            yield message
+    
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        }
     )
 
 

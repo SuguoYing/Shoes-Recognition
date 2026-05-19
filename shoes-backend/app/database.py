@@ -154,34 +154,52 @@ async def init_default_data():
                     "model_type": "yolo",
                     "name": "YOLOv11n-Shoe",
                     "version": "v2.0",
-                    "description": "鞋子检测模型",
-                    "is_default": True,
-                    "is_active": True
-                },
-                {
-                    "model_id": str(uuid.uuid4()),
-                    "model_type": "classifier",
-                    "name": "EfficientNet-B3",
-                    "version": "v2.1",
-                    "description": "鞋型分类模型",
+                    "description": "YOLOv11n鞋子目标检测模型，定位图片中的鞋子位置并裁切",
                     "is_default": True,
                     "is_active": True
                 },
                 {
                     "model_id": str(uuid.uuid4()),
                     "model_type": "brand",
-                    "name": "BrandNet",
+                    "name": "YOLOv11n-Brand",
                     "version": "v1.5",
-                    "description": "品牌识别模型",
+                    "description": "YOLOv11n品牌识别模型，识别Nike/Adidas等10个品牌",
+                    "is_default": True,
+                    "is_active": True
+                },
+                {
+                    "model_id": str(uuid.uuid4()),
+                    "model_type": "classifier",
+                    "name": "ResNet34-ShoeType",
+                    "version": "v4.0",
+                    "description": "FastAI微调ResNet34鞋型分类模型，可识别36种鞋型，准确率89.6%",
+                    "is_default": True,
+                    "is_active": True
+                },
+                {
+                    "model_id": str(uuid.uuid4()),
+                    "model_type": "color",
+                    "name": "HSV-KMeans",
+                    "version": "v1.0",
+                    "description": "HSV色彩空间+K-means聚类颜色提取算法",
+                    "is_default": True,
+                    "is_active": True
+                },
+                {
+                    "model_id": str(uuid.uuid4()),
+                    "model_type": "material",
+                    "name": "MultiFeature-Fusion",
+                    "version": "v1.0",
+                    "description": "多特征融合材质识别算法（颜色+纹理+边缘）",
                     "is_default": True,
                     "is_active": True
                 },
                 {
                     "model_id": str(uuid.uuid4()),
                     "model_type": "llm",
-                    "name": "GPT-4",
-                    "version": "latest",
-                    "description": "大语言模型",
+                    "name": "Doubao-Seed-2.0",
+                    "version": "lite-260215",
+                    "description": "字节豆包大语言模型，生成洗涤建议和特征修正",
                     "is_default": True,
                     "is_active": True
                 }
@@ -189,10 +207,27 @@ async def init_default_data():
             
             for model_data in models_data:
                 exists = await session.execute(
-                    text(f"SELECT model_id FROM model_registry WHERE model_type = :model_type AND version = :version"),
-                    {"model_type": model_data["model_type"], "version": model_data["version"]}
+                    text("SELECT model_id FROM model_registry WHERE model_type = :model_type"),
+                    {"model_type": model_data["model_type"]}
                 )
-                if not exists.scalar():
+                existing = exists.scalar()
+                if existing:
+                    await session.execute(
+                        text("""UPDATE model_registry 
+                                SET name = :name, version = :version, description = :description,
+                                    is_default = :is_default, is_active = :is_active, updated_at = NOW()
+                                WHERE model_id = :model_id"""),
+                        {
+                            "name": model_data["name"],
+                            "version": model_data["version"],
+                            "description": model_data["description"],
+                            "is_default": model_data["is_default"],
+                            "is_active": model_data["is_active"],
+                            "model_id": existing
+                        }
+                    )
+                    print(f"✅ 更新模型: {model_data['name']} ({model_data['version']})")
+                else:
                     model = ModelRegistry(**model_data)
                     session.add(model)
                     print(f"✅ 注册模型: {model_data['name']} ({model_data['version']})")

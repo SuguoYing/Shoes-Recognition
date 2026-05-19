@@ -187,4 +187,11 @@ export const adminApi = {
       method: 'get',
     })
   },
+
+  getModelRuntimeConfig() {
+    return request({
+      url: '/admin/config/model-runtime',
+      method: 'get',
+    })
+  },
 }

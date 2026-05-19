@@ -36,23 +36,23 @@
               <el-form-item label="材质">
                 <el-select v-model="supplementForm.manual_material" placeholder="选择或输入材质" clearable allow-create
                   filterable>
-                  <el-option label="真皮" value="真皮" />
-                  <el-option label="帆布" value="帆布" />
-                  <el-option label="网面" value="网面" />
-                  <el-option label="合成革" value="合成革" />
-                  <el-option label="绒面/麂皮" value="绒面" />
-                  <el-option label="橡胶" value="橡胶" />
-                  <el-option label="织物" value="织物" />
+                  <el-option 
+                    v-for="item in MATERIAL_OPTIONS" 
+                    :key="item.value"
+                    :label="item.label" 
+                    :value="item.value" 
+                  />
                 </el-select>
               </el-form-item>
 
               <el-form-item label="脏污程度">
                 <el-select v-model="supplementForm.manual_dirt_level" placeholder="选择脏污程度" clearable>
-                  <el-option label="干净" value="clean" />
-                  <el-option label="轻微脏污" value="light" />
-                  <el-option label="中度脏污" value="medium" />
-                  <el-option label="重度脏污" value="heavy" />
-                  <el-option label="严重脏污" value="severe" />
+                  <el-option 
+                    v-for="item in DIRT_LEVEL_OPTIONS" 
+                    :key="item.value"
+                    :label="item.label" 
+                    :value="item.value" 
+                  />
                 </el-select>
               </el-form-item>
 
@@ -133,10 +133,17 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useRecognitionStore } from '@/stores/recognition'
+import { 
+  MATERIAL_OPTIONS, 
+  DIRT_LEVEL_OPTIONS, 
+  STAGE_TEXT_MAP,
+  DEFAULT_SUPPLEMENT_FORM,
+  getStageText 
+} from '@/constants/options'
 
 const router = useRouter()
 const recognitionStore = useRecognitionStore()
@@ -148,15 +155,9 @@ const uploading = ref(false)
 const uploadProgress = ref(0)
 const progressText = ref('')
 const currentStage = ref('')
+let eventSourceController = null
 
-const supplementForm = ref({
-  manual_material: '',
-  manual_dirt_level: '',
-  manual_dirt_desc: '',
-  user_notes: '',
-  detect_brand: true,
-  priority: false
-})
+const supplementForm = ref({ ...DEFAULT_SUPPLEMENT_FORM })
 
 const handleFileChange = (file) => {
   const isImage = file.raw.type.startsWith('image/')
@@ -181,24 +182,101 @@ const clearUpload = () => {
   uploadProgress.value = 0
   progressText.value = ''
   currentStage.value = ''
-  supplementForm.value = {
-    manual_material: '',
-    manual_dirt_level: '',
-    manual_dirt_desc: '',
-    user_notes: '',
-    detect_brand: true,
-    priority: false
+  supplementForm.value = { ...DEFAULT_SUPPLEMENT_FORM }
+  if (eventSourceController) {
+    eventSourceController.abort()
+    eventSourceController = null
   }
 }
 
-const getStageText = (stage) => {
-  const stageMap = {
-    'upload': '上传图片',
-    'yolo_detection': '目标检测',
-    'parallel_inference': '并行推理',
-    'llm_generation': '生成洗涤方案'
+const connectSSE = async (taskId) => {
+  const accessToken = localStorage.getItem('accessToken')
+  const baseURL = import.meta.env.VITE_API_BASE_URL || '/api'
+  const sseUrl = `${baseURL}/detection/tasks/${taskId}/stream`
+  
+  eventSourceController = new AbortController()
+  
+  try {
+    const response = await fetch(sseUrl, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Accept': 'text/event-stream',
+        'Cache-Control': 'no-cache'
+      },
+      signal: eventSourceController.signal
+    })
+    
+    if (!response.ok) {
+      throw new Error(`SSE连接失败: ${response.status}`)
+    }
+    
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    
+    while (true) {
+      const { done, value } = await reader.read()
+      
+      if (done) {
+        break
+      }
+      
+      buffer += decoder.decode(value, { stream: true })
+      const lines = buffer.split('\n')
+      buffer = lines.pop() || ''
+      
+      let eventType = 'message'
+      let eventData = ''
+      
+      for (const line of lines) {
+        if (line.startsWith('event: ')) {
+          eventType = line.slice(7).trim()
+        } else if (line.startsWith('data: ')) {
+          eventData = line.slice(6).trim()
+        } else if (line === '' && eventData) {
+          try {
+            const data = JSON.parse(eventData)
+            handleSSEEvent(eventType, data)
+          } catch (e) {
+            console.warn('SSE数据解析失败:', e)
+          }
+          eventType = 'message'
+          eventData = ''
+        }
+      }
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      console.log('SSE连接已关闭')
+    } else {
+      throw error
+    }
   }
-  return stageMap[stage] || stage
+}
+
+const handleSSEEvent = (eventType, data) => {
+  console.log('SSE事件:', eventType, data)
+  
+  if (eventType === 'progress') {
+    if (data.progress !== undefined && data.progress !== null) {
+      uploadProgress.value = Math.max(uploadProgress.value, data.progress)
+    }
+    if (data.message) {
+      progressText.value = data.message
+    }
+    if (data.stage) {
+      currentStage.value = data.stage
+    }
+  } else if (eventType === 'complete') {
+    uploadProgress.value = 100
+    progressText.value = data.message || '处理完成'
+    currentStage.value = 'completed'
+  } else if (eventType === 'error') {
+    throw new Error(data.message || '处理失败')
+  } else if (eventType === 'heartbeat') {
+    // 心跳事件，忽略
+  }
 }
 
 const submitUpload = async () => {
@@ -240,19 +318,10 @@ const submitUpload = async () => {
       throw new Error('未获取到任务ID')
     }
 
-    uploadProgress.value = 20
+    uploadProgress.value = 10
     progressText.value = '图片上传成功，正在处理...'
 
-    await recognitionStore.pollTaskStatus(taskId, (statusData) => {
-      uploadProgress.value = statusData.progress || uploadProgress.value
-      progressText.value = statusData.stage_message || progressText.value
-      currentStage.value = statusData.stage || currentStage.value
-      
-      // 在LLM生成阶段显示更友好的提示
-      if (statusData.stage === 'llm_generation') {
-        progressText.value = '正在生成洗涤建议，请耐心等待（约需1-2分钟）...'
-      }
-    })
+    await connectSSE(taskId)
 
     uploadProgress.value = 100
     progressText.value = '识别完成'
@@ -265,7 +334,6 @@ const submitUpload = async () => {
     uploadProgress.value = 0
     progressText.value = ''
     
-    // 提供更友好的错误提示
     let errorMsg = error.message || '识别失败，请重试'
     if (error.message === '轮询超时') {
       errorMsg = '识别时间过长，请稍后刷新页面查看结果'
@@ -276,8 +344,19 @@ const submitUpload = async () => {
     ElMessage.error(errorMsg)
   } finally {
     uploading.value = false
+    if (eventSourceController) {
+      eventSourceController.abort()
+      eventSourceController = null
+    }
   }
 }
+
+onUnmounted(() => {
+  if (eventSourceController) {
+    eventSourceController.abort()
+    eventSourceController = null
+  }
+})
 </script>
 
 <style scoped>
@@ -288,14 +367,18 @@ const submitUpload = async () => {
 
 .page-header {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 48px;
 }
 
 .page-header h1 {
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 700;
-  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color), var(--primary-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin-bottom: 12px;
+  letter-spacing: 1px;
 }
 
 .page-header p {
@@ -306,10 +389,18 @@ const submitUpload = async () => {
 .upload-container {
   max-width: 800px;
   margin: 0 auto;
-  background: var(--white);
-  border-radius: var(--radius-large);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  border-radius: var(--radius-xl);
   padding: 40px;
-  box-shadow: var(--shadow-light);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-smooth);
+}
+
+.upload-container:hover {
+  box-shadow: var(--shadow-card-hover);
 }
 
 .upload-dragger {
@@ -320,14 +411,25 @@ const submitUpload = async () => {
   width: 100%;
   height: 300px;
   border: 2px dashed var(--primary-lighter);
-  background: var(--primary-lightest);
-  border-radius: var(--radius-base);
-  transition: var(--transition-base);
+  background: var(--primary-gradient-soft);
+  border-radius: var(--radius-large);
+  transition: var(--transition-smooth);
+  position: relative;
+  overflow: hidden;
+}
+
+.upload-dragger :deep(.el-upload-dragger::before) {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(74, 144, 226, 0.03) 0%, transparent 70%);
 }
 
 .upload-dragger :deep(.el-upload-dragger:hover) {
   border-color: var(--primary-color);
-  background: var(--white);
+  background: rgba(255, 255, 255, 0.9);
+  transform: scale(1.01);
+  box-shadow: var(--shadow-glow);
 }
 
 .upload-content {
@@ -336,17 +438,26 @@ const submitUpload = async () => {
   align-items: center;
   justify-content: center;
   height: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .upload-icon {
   color: var(--primary-color);
   margin-bottom: 20px;
+  filter: drop-shadow(0 4px 8px rgba(74, 144, 226, 0.2));
+  transition: var(--transition-base);
+}
+
+.upload-dragger :deep(.el-upload-dragger:hover) .upload-icon {
+  transform: translateY(-4px);
 }
 
 .upload-title {
   font-size: 18px;
   color: var(--text-primary);
   margin-bottom: 8px;
+  font-weight: 500;
 }
 
 .upload-hint {
@@ -356,43 +467,62 @@ const submitUpload = async () => {
 
 .preview-section {
   margin-top: 30px;
+  animation: fadeInUp 0.4s ease;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .preview-image {
   position: relative;
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .preview-image img {
   max-width: 100%;
   max-height: 400px;
-  border-radius: var(--radius-base);
-  box-shadow: var(--shadow-base);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-smooth);
+}
+
+.preview-image img:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: scale(1.01);
 }
 
 .preview-actions {
-  margin-top: 15px;
+  margin-top: 16px;
 }
 
 .supplement-section {
-  background: var(--background-light);
-  border-radius: var(--radius-base);
-  padding: 25px;
-  margin-bottom: 25px;
+  background: var(--primary-gradient-soft);
+  border-radius: var(--radius-large);
+  padding: 28px;
+  margin-bottom: 28px;
+  border: 1px solid var(--border-color-light);
 }
 
 .supplement-section h4 {
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .supplement-hint {
   font-size: 13px;
   color: var(--text-secondary);
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .supplement-form {
@@ -422,14 +552,33 @@ const submitUpload = async () => {
 }
 
 .upload-actions .el-button {
-  min-width: 200px;
+  min-width: 220px;
+  height: 44px;
+  font-size: 15px;
+  border-radius: var(--radius-large);
+  background: var(--primary-gradient);
+  border: none;
+  box-shadow: 0 4px 16px rgba(74, 144, 226, 0.35);
+  transition: var(--transition-base);
+}
+
+.upload-actions .el-button:hover {
+  background: var(--primary-gradient-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(74, 144, 226, 0.45);
+}
+
+.upload-actions .el-button:active {
+  transform: translateY(0);
 }
 
 .progress-section {
   margin-top: 30px;
-  padding: 30px;
-  background: var(--background-light);
-  border-radius: var(--radius-base);
+  padding: 36px;
+  background: var(--primary-gradient-soft);
+  border-radius: var(--radius-large);
+  border: 1px solid var(--border-color-light);
+  animation: fadeInUp 0.4s ease;
 }
 
 .progress-header {
@@ -437,13 +586,15 @@ const submitUpload = async () => {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   font-size: 16px;
   color: var(--text-primary);
+  font-weight: 500;
 }
 
 .loading-icon {
   animation: spin 1s linear infinite;
+  color: var(--primary-color);
 }
 
 @keyframes spin {
@@ -458,51 +609,76 @@ const submitUpload = async () => {
 
 .progress-text {
   text-align: center;
-  margin-top: 15px;
+  margin-top: 16px;
   color: var(--text-secondary);
   font-size: 14px;
 }
 
 .stage-info {
   text-align: center;
-  margin-top: 15px;
+  margin-top: 16px;
+}
+
+.stage-info :deep(.el-tag) {
+  background: var(--primary-gradient-soft);
+  border: 1px solid var(--primary-lighter);
+  color: var(--primary-color);
 }
 
 .tips-section {
   max-width: 800px;
-  margin: 40px auto 0;
-  padding: 30px;
-  background: var(--white);
-  border-radius: var(--radius-base);
-  box-shadow: var(--shadow-light);
+  margin: 48px auto 0;
+  padding: 32px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
 }
 
 .tips-section h3 {
   font-size: 18px;
   font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 20px;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 24px;
   text-align: center;
 }
 
 .tips-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  gap: 16px;
 }
 
 .tip-item {
   text-align: center;
-  padding: 20px;
-  background: var(--background-light);
-  border-radius: var(--radius-base);
+  padding: 24px 16px;
+  background: var(--white);
+  border-radius: var(--radius-large);
   color: var(--primary-color);
+  box-shadow: var(--shadow-light);
+  transition: var(--transition-smooth);
+  border: 1px solid var(--border-color-light);
+}
+
+.tip-item:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.tip-item :deep(.el-icon) {
+  filter: drop-shadow(0 2px 4px rgba(74, 144, 226, 0.2));
 }
 
 .tip-item p {
-  margin-top: 10px;
-  font-size: 14px;
-  color: var(--text-secondary);
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text-regular);
+  font-weight: 500;
 }
 
 @media (max-width: 768px) {

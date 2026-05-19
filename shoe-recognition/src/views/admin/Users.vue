@@ -40,7 +40,7 @@
       </el-table-column>
       <el-table-column prop="role" label="角色" width="110">
         <template #default="{ row }">
-          <el-tag :type="row.role === 'superadmin' || row.role === 3 ? 'danger' : row.role === 'admin' || row.role === 2 ? 'warning' : ''">
+          <el-tag :type="row.role === 3 ? 'danger' : row.role === 2 ? 'warning' : ''">
             {{ getRoleText(row.role) }}
           </el-tag>
         </template>
@@ -98,7 +98,7 @@
           <div class="detail-info">
             <h3>{{ currentUser.nickname || currentUser.username }}</h3>
             <p class="user-id">ID: {{ currentUser.user_id }}</p>
-            <el-tag :type="currentUser.role === 'superadmin' || currentUser.role === 3 ? 'danger' : currentUser.role === 'admin' || currentUser.role === 2 ? 'warning' : ''">
+            <el-tag :type="currentUser.role === 3 ? 'danger' : currentUser.role === 2 ? 'warning' : ''">
               {{ getRoleText(currentUser.role) }}
             </el-tag>
           </div>
@@ -181,7 +181,7 @@
           <span>{{ currentUser?.username }}</span>
         </el-form-item>
         <el-form-item label="当前角色">
-          <el-tag :type="currentUser?.role === 'superadmin' || currentUser?.role === 3 ? 'danger' : currentUser?.role === 'admin' || currentUser?.role === 2 ? 'warning' : ''">
+          <el-tag :type="currentUser?.role === 3 ? 'danger' : currentUser?.role === 2 ? 'warning' : ''">
             {{ getRoleText(currentUser?.role) }}
           </el-tag>
         </el-form-item>
@@ -305,9 +305,6 @@ const toggleUserStatus = async (userId, isActive) => {
 
 const getRoleText = (role) => {
   const roleMap = {
-    'user': '普通用户',
-    'admin': '管理员',
-    'superadmin': '超级管理员',
     1: '普通用户',
     2: '管理员',
     3: '超级管理员'
@@ -350,23 +347,51 @@ const formatDate = (date) => {
 
 <style scoped>
 .users-page {
-  background: var(--white);
-  padding: 25px;
-  border-radius: var(--radius-base);
-  box-shadow: var(--shadow-light);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-smooth);
+  position: relative;
+  overflow: hidden;
+}
+
+.users-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--primary-gradient);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
 
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 25px;
+  margin-bottom: 28px;
 }
 
 .page-header h2 {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.page-header :deep(.el-input) {
+  border-radius: var(--radius-base);
+}
+
+.page-header :deep(.el-input-group__append) {
+  border-radius: 0 var(--radius-base) var(--radius-base) 0;
 }
 
 .id-text {
@@ -376,7 +401,7 @@ const formatDate = (date) => {
 }
 
 .pagination {
-  margin-top: 20px;
+  margin-top: 24px;
   display: flex;
   justify-content: center;
 }
@@ -390,12 +415,20 @@ const formatDate = (date) => {
   align-items: center;
   gap: 20px;
   margin-bottom: 20px;
+  padding: 20px;
+  background: var(--primary-gradient-soft);
+  border-radius: var(--radius-large);
+  border: 1px solid var(--border-color-light);
 }
 
 .detail-info h3 {
   font-size: 20px;
   font-weight: 600;
   margin: 0 0 8px 0;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .user-id {
@@ -411,33 +444,49 @@ const formatDate = (date) => {
 .detail-section h4 {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin: 0 0 15px 0;
 }
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
+  gap: 16px;
 }
 
 .stat-item {
-  background: var(--background-light);
-  padding: 20px;
-  border-radius: var(--radius-base);
+  background: var(--primary-gradient-soft);
+  padding: 22px;
+  border-radius: var(--radius-large);
   text-align: center;
+  border: 1px solid var(--border-color-light);
+  transition: var(--transition-base);
+}
+
+.stat-item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-light);
 }
 
 .stat-value {
   font-size: 28px;
   font-weight: 700;
-  color: var(--primary-color);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .stat-label {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-secondary);
-  margin-top: 5px;
+  margin-top: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 500;
 }
 
 .no-data {

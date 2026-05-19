@@ -51,6 +51,12 @@ const router = createRouter({
           name: 'user',
           component: () => import('@/views/User.vue'),
           meta: { requireAuth: true }
+        },
+        {
+          path: 'community',
+          name: 'community',
+          component: () => import('@/views/Community.vue'),
+          meta: { requireAuth: true }
         }
       ]
     },
@@ -95,31 +101,22 @@ const router = createRouter({
   ]
 })
 
-// 路由守卫
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, from) => {
   const userStore = useUserStore()
 
-  // 如果访问的是公开页面，直接放行
   if (to.meta.public) {
-    next()
     return
   }
 
-  // 检查是否需要登录
   if (to.meta.requireAuth && !userStore.accessToken) {
-    next('/login')
-    return
+    return '/login'
   }
 
-  // 检查管理员权限
   const role = userStore.userInfo?.role
-  const isAdmin = role === 'admin' || role === 'superadmin' || role === 2 || role === 3
+  const isAdmin = role >= 2
   if (to.path.startsWith('/admin') && !isAdmin) {
-    next('/home')
-    return
+    return '/home'
   }
-
-  next()
 })
 
 export default router

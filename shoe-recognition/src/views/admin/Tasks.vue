@@ -392,21 +392,44 @@ onMounted(() => {
 
 <style scoped>
 .tasks-page {
-  padding: 20px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .filter-card {
-  margin-bottom: 20px;
+  border-radius: var(--radius-xl) !important;
+  border: 1px solid var(--glass-border) !important;
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--blur-glass) !important;
+  -webkit-backdrop-filter: var(--blur-glass) !important;
+  box-shadow: var(--shadow-card) !important;
+  transition: var(--transition-smooth) !important;
+}
+
+.filter-card:hover {
+  box-shadow: var(--shadow-card-hover) !important;
 }
 
 .table-card {
-  margin-bottom: 20px;
+  border-radius: var(--radius-xl) !important;
+  border: 1px solid var(--glass-border) !important;
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--blur-glass) !important;
+  -webkit-backdrop-filter: var(--blur-glass) !important;
+  box-shadow: var(--shadow-card) !important;
+  transition: var(--transition-smooth) !important;
+}
+
+.table-card:hover {
+  box-shadow: var(--shadow-card-hover) !important;
 }
 
 .pagination-wrapper {
   display: flex;
   justify-content: flex-end;
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
 .text-secondary {
@@ -415,9 +438,13 @@ onMounted(() => {
 }
 
 .section-title {
-  margin: 20px 0 10px;
+  margin: 24px 0 12px;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .llm-content {
@@ -426,25 +453,33 @@ onMounted(() => {
 }
 
 .code-block {
-  background: #f5f7fa;
-  padding: 15px;
-  border-radius: 4px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f0f4f8 100%);
+  padding: 18px;
+  border-radius: var(--radius-base);
   overflow: auto;
   max-height: 400px;
-  font-family: monospace;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-all;
+  border: 1px solid var(--border-color-light);
 }
 
 .llm-meta {
-  margin-top: 15px;
-  padding-top: 15px;
-  border-top: 1px solid #e4e7ed;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(74, 144, 226, 0.08);
   display: flex;
-  gap: 20px;
+  gap: 24px;
   color: var(--text-secondary);
   font-size: 13px;
+}
+
+.llm-meta span {
+  background: var(--primary-gradient-soft);
+  padding: 4px 12px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border-color-light);
 }
 </style>

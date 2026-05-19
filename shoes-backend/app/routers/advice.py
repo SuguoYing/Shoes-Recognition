@@ -42,14 +42,26 @@ async def get_plan_by_id(
     """
     获取洗涤方案详情
 
-    根据 suggestion_id 获取洗涤方案的详细信息。
-    支持公开访问（无需认证），但如果用户已登录，会检查权限。
+    支持通过 suggestion_id 或 instance_id 获取洗涤方案。
     """
-    # 查询 LLMSuggestion
+    suggestion = None
+    
     result = await db.execute(
         select(LLMSuggestion).where(LLMSuggestion.suggestion_id == plan_id)
     )
     suggestion = result.scalar_one_or_none()
+    
+    if not suggestion:
+        instance_result = await db.execute(
+            select(ShoeInstance).where(ShoeInstance.instance_id == plan_id)
+        )
+        instance = instance_result.scalar_one_or_none()
+        
+        if instance:
+            suggestion_result = await db.execute(
+                select(LLMSuggestion).where(LLMSuggestion.instance_id == instance.instance_id)
+            )
+            suggestion = suggestion_result.scalar_one_or_none()
 
     if not suggestion:
         raise HTTPException(

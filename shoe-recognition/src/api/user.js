@@ -128,4 +128,24 @@ export const userApi = {
       data,
     })
   },
+
+  toggleVisibility(taskId, isPublic) {
+    return request({
+      url: `/users/history/${taskId}/visibility`,
+      method: 'patch',
+      params: { is_public: isPublic },
+    })
+  },
+
+  getCommunity(params) {
+    return request({
+      url: '/users/community',
+      method: 'get',
+      params: {
+        page: params.page || 1,
+        page_size: params.page_size || 20,
+        ...params,
+      },
+    })
+  },
 }

@@ -16,7 +16,7 @@ export const useUserStore = defineStore('user', {
 
   getters: {
     isLoggedIn: (state) => !!state.accessToken,
-    isAdmin: (state) => state.userInfo.role === 'admin' || state.userInfo.role === 'superadmin',
+    isAdmin: (state) => state.userInfo.role >= 2,
     userStats: (state) => state.userInfo.stats || {
       total_detections: 0,
       total_favorites: 0,
@@ -256,6 +256,24 @@ export const useUserStore = defineStore('user', {
           this.favoritesList[index].remark = data.remark
         }
         ElMessage.success('备注更新成功')
+        return res
+      } catch (error) {
+        throw error
+      }
+    },
+
+    async toggleVisibility(taskId, isPublic) {
+      try {
+        const res = await userApi.toggleVisibility(taskId, isPublic)
+        return res
+      } catch (error) {
+        throw error
+      }
+    },
+
+    async getCommunity(params = {}) {
+      try {
+        const res = await userApi.getCommunity(params)
         return res
       } catch (error) {
         throw error

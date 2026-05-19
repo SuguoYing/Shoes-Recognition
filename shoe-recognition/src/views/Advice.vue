@@ -2,6 +2,10 @@
   <div class="advice-page">
     <div class="container">
       <div class="page-header">
+        <el-button class="back-btn" @click="goBack">
+          <el-icon><ArrowLeft /></el-icon>
+          返回
+        </el-button>
         <h1>洗涤建议</h1>
         <p>根据识别结果为您定制的专业洗护方案。</p>
       </div>
@@ -23,20 +27,6 @@
               <el-tag type="warning">{{ dirtLevelText }}</el-tag>
             </div>
           </div>
-          <div class="plan-stats">
-            <div class="stat">
-              <el-icon :size="24">
-                <Timer />
-              </el-icon>
-              <span>预计时间: {{ plan.estimatedTime }}分钟</span>
-            </div>
-            <div class="stat">
-              <el-icon :size="24">
-                <Wallet />
-              </el-icon>
-              <span>预计花费: ¥{{ plan.estimatedCost }}</span>
-            </div>
-          </div>
         </div>
 
         <div class="plan-content">
@@ -47,27 +37,17 @@
 
           <!-- 侧边栏信息 -->
           <div class="sidebar">
-            <div class="info-card">
-              <h3>方案信息</h3>
-              <div class="info-list">
-                <div class="info-item">
-                  <span class="info-label">品牌</span>
-                  <span class="info-value">{{ plan.brand || '未知' }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">颜色</span>
-                  <span class="info-value">{{ plan.color || '未知' }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">难度</span>
-                  <span class="info-value">{{ difficultyText }}</span>
-                </div>
+            <div class="info-card ai-model-card" v-if="plan.llmModel">
+              <div class="card-header" @click="showAiModelInfo = !showAiModelInfo">
+                <h3>AI 模型信息</h3>
+                <el-button text size="small">
+                  <el-icon>
+                    <component :is="showAiModelInfo ? 'ArrowUp' : 'ArrowDown'" />
+                  </el-icon>
+                  {{ showAiModelInfo ? '收起' : '展开' }}
+                </el-button>
               </div>
-            </div>
-
-            <div class="info-card" v-if="plan.llmModel">
-              <h3>AI 模型信息</h3>
-              <div class="info-list">
+              <div v-show="showAiModelInfo" class="info-list">
                 <div class="info-item">
                   <span class="info-label">模型</span>
                   <span class="info-value">{{ plan.llmModel }}</span>
@@ -98,36 +78,47 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { adviceApi } from '@/api/advice'
 import { marked } from 'marked'
+import { getDirtLevelText } from '@/constants/options'
 
 const route = useRoute()
+const router = useRouter()
 const loading = ref(true)
 const plan = ref(null)
+const showAiModelInfo = ref(false)
+
+const goBack = () => {
+  router.back()
+}
 
 const dirtLevelText = computed(() => {
   if (!plan.value) return ''
-  const level = plan.value.dirtLevel
-  if (level === 'light' || level === 'clean') return '轻度脏污'
-  if (level === 'medium' || level === 'moderate') return '中度脏污'
-  if (level === 'heavy' || level === 'severe') return '重度脏污'
-  return '未知'
+  return getDirtLevelText(plan.value.dirtLevel)
 })
 
-const difficultyText = computed(() => {
-  if (!plan.value) return ''
-  const level = plan.value.difficultyLevel
-  if (level === 'easy') return '简单'
-  if (level === 'medium') return '中等'
-  if (level === 'hard') return '困难'
-  return level || '未知'
-})
+const DIRT_LEVEL_MAP = {
+  clean: '干净',
+  light: '轻微脏污',
+  moderate: '中度脏污',
+  medium: '中度脏污',
+  heavy: '重度脏污',
+  severe: '严重脏污'
+}
+
+const replaceDirtLevelInMarkdown = (markdown) => {
+  if (!markdown) return ''
+  return markdown.replace(
+    /脏污程度[：:]\s*(clean|light|moderate|medium|heavy|severe)/gi,
+    (match, level) => `脏污程度：${DIRT_LEVEL_MAP[level.toLowerCase()] || level}`
+  )
+}
 
 const renderedMarkdown = computed(() => {
   if (!plan.value?.contentMarkdown) return ''
-  return marked(plan.value.contentMarkdown)
+  return marked(replaceDirtLevelInMarkdown(plan.value.contentMarkdown))
 })
 
 onMounted(async () => {
@@ -155,14 +146,32 @@ onMounted(async () => {
 
 .page-header {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 48px;
+  position: relative;
+}
+
+.back-btn {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: var(--radius-base);
+  transition: var(--transition-base);
+}
+
+.back-btn:hover {
+  transform: translateY(-50%) translateX(-2px);
 }
 
 .page-header h1 {
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 700;
-  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color), var(--primary-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin-bottom: 12px;
+  letter-spacing: 1px;
 }
 
 .page-header p {
@@ -202,21 +211,29 @@ onMounted(async () => {
 }
 
 .plan-header {
-  background: var(--white);
-  padding: 30px;
-  border-radius: var(--radius-large);
-  box-shadow: var(--shadow-light);
-  margin-bottom: 30px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  padding: 32px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 32px;
+  transition: var(--transition-smooth);
+}
+
+.plan-header:hover {
+  box-shadow: var(--shadow-card-hover);
 }
 
 .plan-info h2 {
   font-size: 24px;
   font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 15px;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 16px;
 }
 
 .plan-meta {
@@ -224,34 +241,20 @@ onMounted(async () => {
   gap: 10px;
 }
 
-.plan-stats {
-  display: flex;
-  gap: 30px;
-}
-
-.stat {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-secondary);
-  font-size: 15px;
-}
-
-.stat .el-icon {
-  color: var(--primary-color);
-}
-
 .plan-content {
   display: grid;
   grid-template-columns: 1fr 350px;
-  gap: 30px;
+  gap: 32px;
 }
 
 .markdown-section {
-  background: var(--white);
-  padding: 30px;
-  border-radius: var(--radius-large);
-  box-shadow: var(--shadow-light);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  padding: 32px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
 }
 
 .markdown-content {
@@ -263,10 +266,13 @@ onMounted(async () => {
 .markdown-content :deep(h2) {
   font-size: 22px;
   font-weight: 600;
-  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin: 30px 0 20px;
   padding-bottom: 10px;
-  border-bottom: 2px solid var(--primary-color);
+  border-bottom: 2px solid var(--primary-lighter);
 }
 
 .markdown-content :deep(h3) {
@@ -305,19 +311,21 @@ onMounted(async () => {
 }
 
 .markdown-content :deep(code) {
-  background: var(--background-light);
-  padding: 2px 6px;
-  border-radius: 4px;
+  background: var(--primary-gradient-soft);
+  padding: 2px 8px;
+  border-radius: var(--radius-small);
   font-family: monospace;
   font-size: 14px;
+  border: 1px solid var(--border-color-light);
 }
 
 .markdown-content :deep(blockquote) {
   border-left: 4px solid var(--primary-color);
-  padding-left: 15px;
+  padding: 12px 20px;
   margin: 15px 0;
-  color: var(--text-secondary);
-  font-style: italic;
+  background: var(--primary-gradient-soft);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  color: var(--text-regular);
 }
 
 .sidebar {
@@ -327,10 +335,18 @@ onMounted(async () => {
 }
 
 .info-card {
-  background: var(--white);
-  padding: 25px;
-  border-radius: var(--radius-base);
-  box-shadow: var(--shadow-light);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  padding: 24px;
+  border-radius: var(--radius-large);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-smooth);
+}
+
+.info-card:hover {
+  box-shadow: var(--shadow-card-hover);
 }
 
 .info-card h3 {
@@ -343,19 +359,42 @@ onMounted(async () => {
   gap: 8px;
 }
 
+.ai-model-card .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  margin-bottom: 15px;
+  transition: var(--transition-base);
+}
+
+.ai-model-card .card-header:hover {
+  opacity: 0.8;
+}
+
+.ai-model-card .card-header h3 {
+  margin: 0;
+}
+
 .info-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .info-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px;
-  background: var(--background-light);
-  border-radius: var(--radius-small);
+  padding: 12px 16px;
+  background: var(--primary-gradient-soft);
+  border-radius: var(--radius-base);
+  border: 1px solid var(--border-color-light);
+  transition: var(--transition-base);
+}
+
+.info-item:hover {
+  background: rgba(255, 255, 255, 0.8);
 }
 
 .info-label {
@@ -375,13 +414,7 @@ onMounted(async () => {
   }
 
   .plan-header {
-    flex-direction: column;
-    gap: 20px;
     text-align: center;
-  }
-
-  .plan-stats {
-    justify-content: center;
   }
 }
 </style>

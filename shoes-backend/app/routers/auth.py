@@ -222,10 +222,8 @@ async def login(user_in: UserLogin, db: AsyncSession = Depends(get_db)):
     
     logger.info(f"用户登录成功：{user.username} (ID: {user.user_id})")
     
-    # 构建用户信息，将 role 转换为字符串格式
-    role_map = {1: "user", 2: "admin", 3: "superadmin"}
     user_data = UserInfo.model_validate(user).model_dump()
-    user_data["role"] = role_map.get(user.role, "user")
+    user_data["role"] = user.role
     
     return ResponseModel(
         code=200,
@@ -357,12 +355,10 @@ async def get_current_user_info(current_user: User = Depends(get_current_user)):
         ResponseModel: 包含当前用户的详细信息
         
     Note:
-        角色信息会被转换为字符串格式（user/admin/superadmin）
+        角色信息以数字格式返回（1=普通用户/2=管理员/3=超级管理员）
     """
-    # 将 role 转换为字符串格式
-    role_map = {1: "user", 2: "admin", 3: "superadmin"}
     user_data = UserInfo.model_validate(current_user).model_dump()
-    user_data["role"] = role_map.get(current_user.role, "user")
+    user_data["role"] = current_user.role
     
     return ResponseModel(
         code=200,

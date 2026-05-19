@@ -2,15 +2,24 @@
   <header class="header">
     <div class="container header-content">
       <router-link to="/" class="logo">
-        <el-icon :size="28">
-          <Goods />
-        </el-icon>
+        <div class="logo-icon">
+          <el-icon :size="24">
+            <Goods />
+          </el-icon>
+        </div>
         <span class="logo-text">智能鞋类识别系统</span>
       </router-link>
 
       <nav class="nav-menu">
-        <router-link to="/" class="nav-item" exact-active-class="router-link-exact-active">首页</router-link>
-        <router-link to="/upload" class="nav-item">图像识别</router-link>
+        <router-link to="/" class="nav-item" exact-active-class="router-link-exact-active">
+          <span class="nav-text">首页</span>
+        </router-link>
+        <router-link to="/upload" class="nav-item">
+          <span class="nav-text">图像识别</span>
+        </router-link>
+        <router-link to="/community" class="nav-item">
+          <span class="nav-text">社区</span>
+        </router-link>
       </nav>
 
       <div class="header-right">
@@ -23,7 +32,7 @@
                 </el-icon>
               </el-avatar>
               <span class="username">{{ userStore.userInfo.nickname || userStore.userInfo.username }}</span>
-              <el-icon>
+              <el-icon class="arrow-icon">
                 <ArrowDown />
               </el-icon>
             </span>
@@ -78,46 +87,86 @@ const handleCommand = (command) => {
 
 <style scoped>
 .header {
-  background: var(--white);
-  box-shadow: var(--shadow-light);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-heavy);
+  -webkit-backdrop-filter: var(--blur-heavy);
+  border-bottom: 1px solid var(--glass-border);
   position: sticky;
   top: 0;
   z-index: 100;
+  transition: var(--transition-base);
 }
 
 .header-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
+  height: 64px;
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   color: var(--primary-color);
   font-size: 18px;
   font-weight: 600;
+  transition: var(--transition-base);
+}
+
+.logo:hover {
+  transform: scale(1.02);
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-base);
+  background: var(--primary-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+  transition: var(--transition-base);
+}
+
+.logo:hover .logo-icon {
+  box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+  transform: translateY(-1px);
 }
 
 .logo-text {
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color), var(--primary-light));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  font-size: 17px;
+  letter-spacing: 0.5px;
 }
 
 .nav-menu {
   display: flex;
-  gap: 30px;
+  gap: 8px;
 }
 
 .nav-item {
   color: var(--text-regular);
-  font-size: 15px;
-  padding: 8px 0;
+  font-size: 14px;
+  padding: 8px 18px;
+  border-radius: var(--radius-base);
   position: relative;
+  transition: var(--transition-base);
+  overflow: hidden;
+}
+
+.nav-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-base);
+  background: var(--primary-gradient-soft);
+  opacity: 0;
   transition: var(--transition-base);
 }
 
@@ -125,28 +174,41 @@ const handleCommand = (command) => {
   color: var(--primary-color);
 }
 
-.nav-item.router-link-active,
-.nav-item.router-link-exact-active {
-  color: var(--primary-color);
-  font-weight: 500;
+.nav-item:hover::before {
+  opacity: 1;
 }
 
-.nav-item.router-link-active::after,
+.nav-text {
+  position: relative;
+  z-index: 1;
+}
+
+.nav-item.router-link-exact-active {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.nav-item.router-link-exact-active::before {
+  opacity: 1;
+}
+
 .nav-item.router-link-exact-active::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--primary-color);
-  border-radius: 1px;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 3px;
+  background: var(--primary-gradient);
+  border-radius: 2px;
+  z-index: 1;
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
 }
 
 .user-info {
@@ -154,44 +216,62 @@ const handleCommand = (command) => {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  padding: 5px 10px;
-  border-radius: var(--radius-base);
+  padding: 6px 14px;
+  border-radius: var(--radius-large);
   transition: var(--transition-base);
+  background: transparent;
 }
 
 .user-info:hover {
-  background: var(--background-light);
+  background: var(--primary-gradient-soft);
+}
+
+.arrow-icon {
+  font-size: 12px;
+  color: var(--text-secondary);
+  transition: var(--transition-base);
+}
+
+.user-info:hover .arrow-icon {
+  transform: rotate(180deg);
 }
 
 .username {
   color: var(--text-primary);
   font-size: 14px;
+  font-weight: 500;
 }
 
 .login-btn,
 .register-btn {
-  padding: 8px 20px;
+  padding: 8px 22px;
   border-radius: var(--radius-base);
   font-size: 14px;
+  font-weight: 500;
   transition: var(--transition-base);
 }
 
 .login-btn {
   color: var(--primary-color);
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--primary-lighter);
+  background: transparent;
 }
 
 .login-btn:hover {
-  background: var(--primary-lightest);
+  background: var(--primary-gradient-soft);
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
 }
 
 .register-btn {
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+  background: var(--primary-gradient);
   color: var(--white);
+  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
 }
 
 .register-btn:hover {
-  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
-  transform: translateY(-1px);
+  background: var(--primary-gradient-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
 }
 </style>

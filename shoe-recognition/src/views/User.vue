@@ -78,47 +78,15 @@
               </div>
             </div>
 
-            <div v-loading="historyLoading" class="records-grid">
-              <div v-for="record in userStore.historyList" :key="record.task_id" class="record-card"
-                @click="viewDetail(record.task_id)">
-                <div class="record-image">
-                  <img :src="record.thumbnail_url" :alt="record.primary_shoe?.shoe_type" />
-                </div>
-                <div class="record-info">
-                  <h4>{{ record.primary_shoe?.shoe_type || '未识别' }}</h4>
-                  <p v-if="record.primary_shoe?.brand">品牌: {{ record.primary_shoe.brand }}</p>
-                  <p v-if="record.primary_shoe?.confidence" class="confidence">
-                    置信度: {{ (record.primary_shoe.confidence * 100).toFixed(0) }}%
-                  </p>
-                  <p class="record-time">{{ formatTime(record.created_at) }}</p>
-                </div>
-                <div class="record-actions">
-                  <el-button 
-                    text 
-                    :type="isFavorited(record.primary_shoe?.instance_id) ? 'warning' : 'primary'" 
-                    size="small" 
-                    @click.stop="toggleFavorite(record)"
-                  >
-                    <el-icon>
-                      <component :is="isFavorited(record.primary_shoe?.instance_id) ? 'StarFilled' : 'Star'" />
-                    </el-icon>
-                    {{ isFavorited(record.primary_shoe?.instance_id) ? '已收藏' : '收藏' }}
-                  </el-button>
-                </div>
-                <div class="record-status">
-                  <el-tag :type="getStatusType(record.status)" size="small">
-                    {{ getStatusText(record.status) }}
-                  </el-tag>
-                </div>
-              </div>
-
-              <div v-if="!userStore.historyList.length && !historyLoading" class="empty-state">
-                <el-icon :size="60">
-                  <Clock />
-                </el-icon>
-                <p>暂无检测记录</p>
-              </div>
-            </div>
+            <RecordGrid 
+              :records="userStore.historyList"
+              :loading="historyLoading"
+              :favorites="userStore.favoritesList"
+              empty-text="暂无检测记录"
+              @click="viewDetail"
+              @toggle-favorite="toggleFavorite"
+              @toggle-visibility="toggleVisibility"
+            />
 
             <div v-if="userStore.historyTotal > pageSize" class="pagination">
               <el-pagination v-model:current-page="currentPage" :page-size="pageSize" :total="userStore.historyTotal"
@@ -235,6 +203,8 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 import dayjs from 'dayjs'
+import RecordGrid from '@/components/RecordGrid.vue'
+import { getDirtLevelText } from '@/constants/options'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -508,35 +478,11 @@ const formatTime = (time) => {
   return time ? dayjs(time).format('YYYY-MM-DD HH:mm') : ''
 }
 
-const getStatusType = (status) => {
-  const typeMap = {
-    'pending': 'info',
-    'processing': 'warning',
-    'completed': 'success',
-    'failed': 'danger'
-  }
-  return typeMap[status] || 'info'
-}
-
-const getStatusText = (status) => {
-  const textMap = {
-    'pending': '等待中',
-    'processing': '处理中',
-    'completed': '已完成',
-    'failed': '失败'
-  }
-  return textMap[status] || '未知'
-}
-
-// 检查是否已收藏
 const isFavorited = (instanceId) => {
-  if (!instanceId) {
-    return false
-  }
+  if (!instanceId) return false
   return userStore.favoritesList.some(f => f.instance_id === instanceId)
 }
 
-// 切换收藏状态
 const toggleFavorite = async (record) => {
   if (!record.primary_shoe || !record.primary_shoe.instance_id) {
     ElMessage.warning('暂无识别结果，无法收藏')
@@ -575,12 +521,23 @@ const toggleFavorite = async (record) => {
     }
   }
 }
+
+// 切换公开/私人状态
+const toggleVisibility = async (record) => {
+  try {
+    const newVisibility = !record.is_public
+    await userStore.toggleVisibility(record.task_id, newVisibility)
+    record.is_public = newVisibility
+    ElMessage.success(`已设置为${newVisibility ? '公开' : '私人'}`)
+  } catch (error) {
+    ElMessage.error('操作失败')
+  }
+}
 </script>
 
 <style scoped>
 .user-page {
   min-height: 100vh;
-  background: var(--background-light);
 }
 
 .container {
@@ -597,19 +554,22 @@ const toggleFavorite = async (record) => {
 
 .sidebar {
   width: 280px;
-  background: var(--white);
-  border-radius: var(--radius-base);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  border-radius: var(--radius-xl);
   padding: 30px;
-  box-shadow: var(--shadow-light);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
   height: fit-content;
   position: sticky;
-  top: 20px;
+  top: 84px;
 }
 
 .user-info {
   text-align: center;
   padding-bottom: 20px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color-light);
   margin-bottom: 20px;
 }
 
@@ -626,12 +586,12 @@ const toggleFavorite = async (record) => {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.5);
+  background: linear-gradient(135deg, rgba(74, 144, 226, 0.6), rgba(127, 172, 240, 0.6));
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: var(--transition-base);
   color: white;
 }
 
@@ -643,6 +603,7 @@ const toggleFavorite = async (record) => {
   margin: 15px 0 5px;
   font-size: 18px;
   color: var(--text-primary);
+  font-weight: 600;
 }
 
 .user-email {
@@ -654,7 +615,7 @@ const toggleFavorite = async (record) => {
   display: flex;
   justify-content: space-around;
   padding: 15px 0;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color-light);
   margin-bottom: 20px;
 }
 
@@ -665,8 +626,11 @@ const toggleFavorite = async (record) => {
 .stat-value {
   display: block;
   font-size: 24px;
-  font-weight: 600;
-  color: var(--primary-color);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .stat-label {
@@ -676,30 +640,36 @@ const toggleFavorite = async (record) => {
 
 .sidebar :deep(.el-menu) {
   border: none;
+  background: transparent;
 }
 
 .sidebar :deep(.el-menu-item) {
-  height: 50px;
-  line-height: 50px;
+  height: 48px;
+  line-height: 48px;
   border-radius: var(--radius-base);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
+  transition: var(--transition-base);
 }
 
 .sidebar :deep(.el-menu-item:hover) {
-  background: var(--background-light);
+  background: var(--primary-gradient-soft);
 }
 
 .sidebar :deep(.el-menu-item.is-active) {
-  background: var(--primary-color);
+  background: var(--primary-gradient);
   color: var(--white);
+  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
 }
 
 .main-content {
   flex: 1;
-  background: var(--white);
-  border-radius: var(--radius-base);
-  padding: 30px;
-  box-shadow: var(--shadow-light);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
 }
 
 .content-section {
@@ -712,7 +682,7 @@ const toggleFavorite = async (record) => {
   align-items: center;
   margin-bottom: 30px;
   padding-bottom: 20px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color-light);
   flex-wrap: wrap;
   gap: 15px;
 }
@@ -720,7 +690,10 @@ const toggleFavorite = async (record) => {
 .section-header h2 {
   font-size: 20px;
   font-weight: 600;
-  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin: 0;
 }
 
@@ -737,50 +710,92 @@ const toggleFavorite = async (record) => {
 }
 
 .record-card {
-  background: var(--background-light);
-  border-radius: var(--radius-base);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  border-radius: var(--radius-large);
   overflow: hidden;
-  transition: var(--transition-base);
+  transition: var(--transition-smooth);
   cursor: pointer;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
 }
 
 .record-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-base);
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--primary-lighter);
 }
 
 .record-image {
   width: 100%;
   height: 180px;
   overflow: hidden;
-  background: var(--white);
+  background: var(--background-light);
+  position: relative;
 }
 
 .record-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.record-card:hover .record-image img {
+  transform: scale(1.08);
+}
+
+.image-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(74, 144, 226, 0.1) 0%, rgba(74, 144, 226, 0.5) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  color: white;
+}
+
+.record-card:hover .image-overlay {
+  opacity: 1;
 }
 
 .record-info {
-  padding: 15px;
+  padding: 16px;
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
 }
 
 .record-info h4 {
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
-  margin: 0 0 10px;
+  margin: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .record-info p {
   font-size: 14px;
   color: var(--text-secondary);
-  margin: 5px 0;
+  margin: 6px 0;
 }
 
 .record-info .confidence {
   color: var(--primary-color);
+  font-weight: 500;
 }
 
 .record-info .remark {
@@ -795,13 +810,16 @@ const toggleFavorite = async (record) => {
 }
 
 .record-status {
-  padding: 0 15px 15px;
+  padding: 0 16px 16px;
 }
 
 .record-actions {
-  padding: 0 15px 15px;
+  padding: 12px 16px;
+  background: var(--primary-gradient-soft);
   display: flex;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border-color-light);
 }
 
 .empty-state {

@@ -303,61 +303,95 @@ const goToModels = () => {
 }
 
 .stat-card {
-  background: var(--white);
-  padding: 25px;
-  border-radius: var(--radius-base);
-  box-shadow: var(--shadow-light);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
   display: flex;
   align-items: center;
-  gap: 15px;
-  transition: var(--transition-base);
+  gap: 18px;
+  transition: var(--transition-smooth);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(74, 144, 226, 0.03) 0%, transparent 70%);
+  pointer-events: none;
 }
 
 .stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-base);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: rgba(74, 144, 226, 0.15);
 }
 
 .stat-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: var(--radius-base);
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-large);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  transition: var(--transition-base);
+}
+
+.stat-card:hover .stat-icon {
+  transform: scale(1.08);
 }
 
 .stat-info {
   flex: 1;
+  position: relative;
+  z-index: 1;
 }
 
 .stat-value {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1;
+  background: linear-gradient(135deg, var(--text-primary), var(--text-regular));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.1;
   margin-bottom: 8px;
 }
 
 .stat-label {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-secondary);
+  font-weight: 500;
+  letter-spacing: 0.3px;
 }
 
 .stat-extra {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  position: relative;
+  z-index: 1;
 }
 
 .extra-label {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-placeholder);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .extra-value {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   color: var(--success-color);
 }
 
@@ -368,10 +402,18 @@ const goToModels = () => {
 }
 
 .chart-card {
-  background: var(--white);
-  padding: 25px;
-  border-radius: var(--radius-base);
-  box-shadow: var(--shadow-light);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-smooth);
+}
+
+.chart-card:hover {
+  box-shadow: var(--shadow-card-hover);
 }
 
 .chart-header {
@@ -384,7 +426,10 @@ const goToModels = () => {
 .chart-card h3 {
   font-size: 16px;
   font-weight: 600;
-  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin: 0;
 }
 
@@ -395,28 +440,41 @@ const goToModels = () => {
 .performance-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 16px;
   margin-top: 20px;
 }
 
 .perf-item {
-  background: var(--background-light);
-  padding: 20px;
-  border-radius: var(--radius-base);
+  background: var(--primary-gradient-soft);
+  padding: 22px;
+  border-radius: var(--radius-large);
+  border: 1px solid var(--border-color-light);
+  transition: var(--transition-base);
+}
+
+.perf-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-light);
 }
 
 .perf-label {
   display: block;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-secondary);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 500;
 }
 
 .perf-value {
   display: block;
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: 26px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .bottom-row {
@@ -426,10 +484,18 @@ const goToModels = () => {
 }
 
 .models-card {
-  background: var(--white);
-  padding: 25px;
-  border-radius: var(--radius-base);
-  box-shadow: var(--shadow-light);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-smooth);
+}
+
+.models-card:hover {
+  box-shadow: var(--shadow-card-hover);
 }
 
 .card-header {
@@ -442,7 +508,10 @@ const goToModels = () => {
 .card-header h3 {
   font-size: 16px;
   font-weight: 600;
-  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin: 0;
 }
 

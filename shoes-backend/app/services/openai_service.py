@@ -215,19 +215,20 @@ class OpenAIService:
 }}"""
 
         try:
-            # 使用豆包 API responses.create 格式
-            response = await self.client.responses.create(
+            response = await self.client.chat.completions.create(
                 model=self.model,
-                input=[
+                messages=[
                     {
                         "role": "user",
                         "content": [
                             {
-                                "type": "input_image",
-                                "image_url": image_url
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": image_url
+                                }
                             },
                             {
-                                "type": "input_text",
+                                "type": "text",
                                 "text": prompt
                             }
                         ]
@@ -235,18 +236,9 @@ class OpenAIService:
                 ]
             )
 
-            # 从响应中提取文本内容
-            content = ""
-            if hasattr(response, 'output') and response.output:
-                for item in response.output:
-                    if hasattr(item, 'content') and item.content:
-                        for content_item in item.content:
-                            if hasattr(content_item, 'text') and content_item.text:
-                                content += content_item.text
+            content = response.choices[0].message.content
 
-            # 尝试解析JSON
             try:
-                # 提取JSON部分
                 if "```json" in content:
                     json_str = content.split("```json")[1].split("```")[0]
                 elif "```" in content:
@@ -257,7 +249,6 @@ class OpenAIService:
                 result = json.loads(json_str.strip())
                 return result
             except json.JSONDecodeError:
-                # 返回原始文本
                 return {"analysis": content}
 
         except Exception as e:
@@ -287,7 +278,9 @@ class OpenAIService:
         material_info = f"材质：{material}。" if material else ""
         dirt_info = f"脏污程度：{dirt_level}。" if dirt_level else ""
         
-        prompt = f"""请为这双{shoe_type}提供详细的洗护建议。
+        prompt = f"""你是一位专业的鞋类护理专家，提供详细、实用的洗护建议。
+
+请为这双{shoe_type}提供详细的洗护建议。
 {material_info}{dirt_info}
 
 请包含以下内容：
@@ -310,10 +303,6 @@ class OpenAIService:
             response = await self.client.chat.completions.create(
                 model=self.model,
                 messages=[
-                    {
-                        "role": "system",
-                        "content": "你是一位专业的鞋类护理专家，提供详细、实用的洗护建议。"
-                    },
                     {"role": "user", "content": prompt}
                 ],
                 temperature=self.temperature,
@@ -322,7 +311,6 @@ class OpenAIService:
             
             content = response.choices[0].message.content
             
-            # 尝试解析JSON
             try:
                 if "```json" in content:
                     json_str = content.split("```json")[1].split("```")[0]

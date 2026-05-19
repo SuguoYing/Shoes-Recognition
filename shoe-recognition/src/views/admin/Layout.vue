@@ -125,12 +125,18 @@ const logout = () => {
   display: flex;
   min-height: 100vh;
   background: var(--background-color);
+  background-image:
+    radial-gradient(ellipse at 10% 90%, rgba(74, 144, 226, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 10%, rgba(127, 172, 240, 0.05) 0%, transparent 50%);
+  background-attachment: fixed;
 }
 
 .admin-sidebar {
   width: 240px;
-  background: var(--white);
-  box-shadow: var(--shadow-base);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.92) 100%);
+  backdrop-filter: var(--blur-heavy);
+  -webkit-backdrop-filter: var(--blur-heavy);
+  box-shadow: 4px 0 24px rgba(74, 144, 226, 0.08), 2px 0 8px rgba(0, 0, 0, 0.03);
   display: flex;
   flex-direction: column;
   position: fixed;
@@ -138,48 +144,95 @@ const logout = () => {
   top: 0;
   bottom: 0;
   z-index: 100;
+  border-right: 1px solid rgba(74, 144, 226, 0.06);
 }
 
 .sidebar-header {
-  height: 60px;
+  height: 64px;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 0 20px;
-  border-bottom: 1px solid var(--border-color-light);
-  color: var(--primary-color);
+  border-bottom: 1px solid rgba(74, 144, 226, 0.08);
+  background: linear-gradient(135deg, rgba(74, 144, 226, 0.06) 0%, rgba(127, 172, 240, 0.03) 100%);
+}
+
+.sidebar-header .el-icon {
+  background: var(--primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .sidebar-title {
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 0.5px;
 }
 
 .sidebar-menu {
   flex: 1;
   border: none;
-  padding: 10px 0;
+  padding: 12px 0;
+  background: transparent;
 }
 
 .sidebar-menu .el-menu-item {
-  height: 50px;
-  line-height: 50px;
-  margin: 0 10px;
+  height: 48px;
+  line-height: 48px;
+  margin: 2px 10px;
   border-radius: var(--radius-base);
+  transition: var(--transition-base);
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-menu .el-menu-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--primary-gradient);
+  border-radius: 0 4px 4px 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .sidebar-menu .el-menu-item.is-active {
-  background: var(--primary-lightest);
+  background: linear-gradient(90deg, rgba(74, 144, 226, 0.1) 0%, rgba(74, 144, 226, 0.04) 100%);
   color: var(--primary-color);
+  font-weight: 500;
+}
+
+.sidebar-menu .el-menu-item.is-active::before {
+  opacity: 1;
 }
 
 .sidebar-menu .el-menu-item:hover {
-  background: var(--background-light);
+  background: linear-gradient(90deg, rgba(74, 144, 226, 0.06) 0%, rgba(74, 144, 226, 0.02) 100%);
+  color: var(--primary-color);
 }
 
 .sidebar-footer {
-  padding: 20px;
-  border-top: 1px solid var(--border-color-light);
+  padding: 16px 20px;
+  border-top: 1px solid rgba(74, 144, 226, 0.08);
+}
+
+.sidebar-footer .el-button {
+  width: 100%;
+  border-radius: var(--radius-base);
+  transition: var(--transition-base);
+}
+
+.sidebar-footer .el-button:hover {
+  background: linear-gradient(135deg, rgba(74, 144, 226, 0.08) 0%, rgba(127, 172, 240, 0.04) 100%);
+  color: var(--primary-color);
 }
 
 .admin-main {
@@ -190,9 +243,11 @@ const logout = () => {
 }
 
 .admin-header {
-  height: 60px;
-  background: var(--white);
-  box-shadow: var(--shadow-light);
+  height: 64px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  box-shadow: 0 2px 16px rgba(74, 144, 226, 0.06), 0 1px 4px rgba(0, 0, 0, 0.03);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -200,12 +255,16 @@ const logout = () => {
   position: sticky;
   top: 0;
   z-index: 50;
+  border-bottom: 1px solid rgba(74, 144, 226, 0.06);
 }
 
 .header-left h2 {
   font-size: 20px;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .user-dropdown {
@@ -213,13 +272,15 @@ const logout = () => {
   align-items: center;
   gap: 10px;
   cursor: pointer;
-  padding: 5px 10px;
-  border-radius: var(--radius-base);
+  padding: 6px 14px;
+  border-radius: var(--radius-large);
   transition: var(--transition-base);
+  border: 1px solid transparent;
 }
 
 .user-dropdown:hover {
-  background: var(--background-light);
+  background: linear-gradient(135deg, rgba(74, 144, 226, 0.06) 0%, rgba(127, 172, 240, 0.03) 100%);
+  border-color: rgba(74, 144, 226, 0.1);
 }
 
 .admin-content {

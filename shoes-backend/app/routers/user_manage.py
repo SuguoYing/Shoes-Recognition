@@ -112,19 +112,12 @@ async def get_users(
     
     items = []
     for user in users:
-        role_name = "user"
-        if user.role == 2:
-            role_name = "admin"
-        elif user.role == 3:
-            role_name = "superadmin"
-        
         items.append({
             "user_id": user.user_id,
             "username": user.username,
             "email": user.email,
             "nickname": user.nickname,
-            "role": role_name,
-            "role_value": user.role,
+            "role": user.role,
             "is_active": user.is_active,
             "detection_count": detection_count_map.get(user.user_id, 0),
             "last_login_at": user.last_login_at.isoformat() if user.last_login_at else None,
@@ -183,12 +176,6 @@ async def get_user_detail(
     )
     completed_count = completed_detections.scalar() or 0
     
-    role_name = "user"
-    if user.role == 2:
-        role_name = "admin"
-    elif user.role == 3:
-        role_name = "superadmin"
-    
     return ResponseModel(
         code=200,
         message="获取成功",
@@ -199,8 +186,7 @@ async def get_user_detail(
             "nickname": user.nickname,
             "avatar_url": user.avatar_url,
             "phone": user.phone,
-            "role": role_name,
-            "role_value": user.role,
+            "role": user.role,
             "is_active": user.is_active,
             "stats": {
                 "total_detections": detection_count,

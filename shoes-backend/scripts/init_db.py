@@ -113,9 +113,9 @@ async def init_default_data():
             {
                 "model_id": str(uuid.uuid4()),
                 "model_type": "llm",
-                "name": "GPT-4",
-                "version": "latest",
-                "description": "大语言模型",
+                "name": "Doubao-Seed-2.0",
+                "version": "lite-260215",
+                "description": "字节豆包大语言模型，生成洗涤建议和特征修正",
                 "is_default": True,
                 "is_active": True
             }

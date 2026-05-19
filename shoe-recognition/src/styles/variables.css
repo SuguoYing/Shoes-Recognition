@@ -4,30 +4,49 @@
   --primary-lighter: #B8D4F7;
   --primary-lightest: #E8F3FC;
   --primary-dark: #2E6DB4;
+  --primary-gradient: linear-gradient(135deg, #4A90E2 0%, #7FACF0 50%, #B8D4F7 100%);
+  --primary-gradient-hover: linear-gradient(135deg, #2E6DB4 0%, #4A90E2 50%, #7FACF0 100%);
+  --primary-gradient-soft: linear-gradient(135deg, #E8F3FC 0%, #F0F7FF 50%, #FAFCFF 100%);
+  --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --success-gradient: linear-gradient(135deg, #52C41A 0%, #73d13d 100%);
+  --warning-gradient: linear-gradient(135deg, #FAAD14 0%, #ffc53d 100%);
+  --danger-gradient: linear-gradient(135deg, #F5222D 0%, #ff4d4f 100%);
   
   --success-color: #52C41A;
   --warning-color: #FAAD14;
   --danger-color: #F5222D;
   --info-color: #1890FF;
   
-  --text-primary: #262626;
-  --text-regular: #595959;
-  --text-secondary: #8C8C8C;
-  --text-placeholder: #BFBFBF;
+  --text-primary: #1a1a2e;
+  --text-regular: #4a4a6a;
+  --text-secondary: #7a7a9a;
+  --text-placeholder: #b0b0c8;
   
-  --border-color: #E8E8E8;
-  --border-color-light: #F0F0F0;
-  --background-color: #F5F7FA;
-  --background-light: #FAFAFA;
+  --border-color: rgba(74, 144, 226, 0.1);
+  --border-color-light: rgba(74, 144, 226, 0.06);
+  --background-color: #f0f4f8;
+  --background-light: #f7f9fc;
   --white: #FFFFFF;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.3);
   
-  --shadow-light: 0 2px 8px rgba(74, 144, 226, 0.08);
-  --shadow-base: 0 4px 12px rgba(74, 144, 226, 0.12);
-  --shadow-dark: 0 8px 24px rgba(74, 144, 226, 0.16);
+  --shadow-light: 0 2px 8px rgba(74, 144, 226, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-base: 0 4px 16px rgba(74, 144, 226, 0.1), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --shadow-dark: 0 8px 32px rgba(74, 144, 226, 0.14), 0 4px 8px rgba(0, 0, 0, 0.06);
+  --shadow-glow: 0 0 20px rgba(74, 144, 226, 0.15);
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 12px 40px rgba(74, 144, 226, 0.15), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.04);
   
-  --radius-small: 4px;
-  --radius-base: 8px;
-  --radius-large: 12px;
+  --radius-small: 6px;
+  --radius-base: 10px;
+  --radius-large: 16px;
+  --radius-xl: 24px;
   
-  --transition-base: all 0.3s ease;
+  --transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-smooth: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  --blur-glass: blur(12px);
+  --blur-heavy: blur(20px);
 }
