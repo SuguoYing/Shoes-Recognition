@@ -42,7 +42,7 @@
 
             <div class="result-main">
               <div class="info-section">
-                <div class="info-card ai-result-card">
+                <div class="info-card ai-result-card" style="display: none;">
                   <div class="card-header" @click="toggleAiResult(index)">
                     <h3>AI识别结果</h3>
                     <el-button text size="small">
