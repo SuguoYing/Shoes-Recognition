@@ -1,0 +1,13 @@
+train: d:\QQFiles\ShoeDetectionTrain\shoe-walking.v1i.yolov11\train\images
+val: d:\QQFiles\ShoeDetectionTrain\shoe-walking.v1i.yolov11\valid\images
+test: d:\QQFiles\ShoeDetectionTrain\shoe-walking.v1i.yolov11\test\images
+
+nc: 1
+names: ['shoe']
+
+roboflow:
+  workspace: sus-workspace-whqnf
+  project: shoe-walking-774pg
+  version: 1
+  license: CC BY 4.0
+  url: https://app.roboflow.com/sus-workspace-whqnf/shoe-walking-774pg/1

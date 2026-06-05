@@ -242,17 +242,11 @@ images/
 labels/
 annotations/
 
-# 模型权重
+# 模型权重（保留 models/、runs/、weights/ 目录，但忽略大文件格式）
 *.pth
 *.pt
 *.h5
-*.pkl
 *.onnx
-models/
-
-# 训练输出
-runs/
-weights/
 
 # 压缩包
 *.zip
