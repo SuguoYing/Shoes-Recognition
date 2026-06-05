@@ -138,7 +138,7 @@ def plot_brand_comparison(save_dir):
 
 if __name__ == '__main__':
     # 训练结果目录
-    train_dir = Path(r'D:\QQFiles\ShoeBrandDetection\runs\detect\runs\brand10_640\yolo11n_640')
+    train_dir = Path(r'd:\QQFiles\ShoesRecognition\shoes-train\shoes-brand-train-yolo\runs\detect')
     results_csv = train_dir / 'results.csv'
     
     # 绘制

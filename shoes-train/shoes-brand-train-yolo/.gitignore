@@ -1,0 +1,54 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Logs
+*.log
+logs/
+
+# 训练数据集（保留图片，但忽略数据集目录结构）
+# 忽略 YOLO 数据集目录（包含 images/ labels/ 子目录）
+**/train/
+**/valid/
+**/test/
+# 图片文件会被保留（不添加 *.jpg 等规则）
+
+# 数据缓存
+*.cache
+labels.cache
+
+# 压缩文件
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
